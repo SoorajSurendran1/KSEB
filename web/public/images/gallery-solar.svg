@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Rooftop Solar Initiative">
+  <rect width="1200" height="800" fill="#E7EFF5"/>
+  <circle cx="960" cy="170" r="78" fill="#E8B84A"/>
+  <polygon points="220,500 600,260 980,500" fill="#164B70"/>
+  <rect x="280" y="500" width="640" height="220" fill="#FFFFFF" stroke="#D7E0D9" stroke-width="4"/>
+  <polygon points="360,440 560,310 760,310 560,440" fill="#176B45" stroke="#E7EFF5" stroke-width="4"/>
+  <line x1="460" y1="375" x2="660" y2="375" stroke="#E7EFF5" stroke-width="3"/>
+  <line x1="460" y1="310" x2="460" y2="440" stroke="#E7EFF5" stroke-width="3"/>
+  <text x="600" y="630" text-anchor="middle" font-family="sans-serif" font-size="32" font-weight="700" fill="#17231D">Rooftop Solar &amp; Green Energy</text>
+</svg>

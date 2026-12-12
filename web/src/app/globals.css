@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+:root {
+  /* Primary Brand */
+  --kseb-primary: #176B45;
+  --kseb-primary-hover: #125637;
+  --kseb-secondary: #164B70;
+  --kseb-secondary-hover: #103A58;
+  --kseb-highlight: #E8B84A;
+
+  /* Backgrounds & Surfaces */
+  --kseb-bg: #F7F9F7;
+  --kseb-surface: #FFFFFF;
+  --kseb-surface-muted: #EEF2EE;
+  --kseb-sage: #DCE6D3;
+  --kseb-sage-hover: #C8D7BC;
+  --kseb-border: #D7E0D9;
+
+  /* Typography & Dark Surfaces */
+  --kseb-text: #17231D;
+  --kseb-muted: #526259;
+  --kseb-placeholder: #64736A;
+  --kseb-ink: #111312;
+  --kseb-footer-bg: #0F1411;
+
+  /* Semantic Status Colors */
+  --kseb-success: #176B45;
+  --kseb-success-bg: #E6F2EC;
+  --kseb-success-text: #176B45;
+  --kseb-success-border: #BFE0CE;
+
+  --kseb-info-bg: #E7EFF5;
+  --kseb-info-text: #164B70;
+  --kseb-info-border: #C0D5E4;
+
+  --kseb-warning: #B54708;
+  --kseb-warning-bg: #FDF5DE;
+  --kseb-warning-text: #805B07;
+  --kseb-warning-border: #E8B84A;
+
+  --kseb-danger: #B42318;
+  --kseb-error-bg: #FEF3F2;
+  --kseb-error-text: #B42318;
+  --kseb-error-border: #FECDCA;
+
+  /* Editorial Gradients */
+  --kseb-gradient-hero: radial-gradient(circle at 82% 72%, #8EA382 0%, #64795A 42%, #4C5E44 78%, #3F4E38 100%);
+  --kseb-gradient-featured: linear-gradient(135deg, #43553D 0%, #5D7254 55%, #7D9172 100%);
+  --kseb-gradient-cta: linear-gradient(120deg, #43553D 0%, #5D7254 55%, #7F9474 100%);
+}
+
+@theme inline {
+  --color-primary: var(--kseb-primary);
+  --color-secondary: var(--kseb-secondary);
+  --color-background: var(--kseb-bg);
+  --color-surface: var(--kseb-surface);
+  --color-foreground: var(--kseb-text);
+  --color-muted: var(--kseb-muted);
+  --color-highlight: var(--kseb-highlight);
+  --color-border: var(--kseb-border);
+  --font-sans: var(--font-inter), var(--font-noto-malayalam), system-ui, -apple-system, sans-serif;
+  --font-malayalam: var(--font-noto-malayalam), var(--font-inter), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--kseb-bg);
+  color: var(--kseb-text);
+  font-family: var(--font-inter), var(--font-noto-malayalam), system-ui, sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Editorial Gradient Utilities */
+.kseb-hero-gradient {
+  background: var(--kseb-gradient-hero);
+}
+
+.kseb-featured-gradient {
+  background: var(--kseb-gradient-featured);
+}
+
+.kseb-cta-gradient {
+  background: var(--kseb-gradient-cta);
+}
+
+/* Readable Malayalam typography */
+:lang(ml),
+.font-ml {
+  font-family: var(--font-noto-malayalam), var(--font-inter), sans-serif;
+  line-height: 1.8;
+}
+
+/* High-visibility keyboard focus indicators (WCAG 2.2 AA) */
+:focus-visible {
+  outline: 3px solid var(--kseb-highlight);
+  outline-offset: 2px;
+}
+
+/* Skip to main content link */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--kseb-primary);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

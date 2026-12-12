@@ -1,0 +1,1024 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  Building2,
+  ChevronDown,
+  Clock,
+  CreditCard,
+  ExternalLink,
+  History,
+  Image as ImageIcon,
+  Mail,
+  MapPin,
+  Phone,
+  Play,
+  Plus,
+  PlusCircle,
+  Search,
+  ShieldAlert,
+  Sparkles,
+  Users,
+  Zap,
+} from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
+import { pickLocalized } from "@/lib/i18n/dictionary";
+import { formatDate, splitPhoneNumbers } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import type {
+  Announcement,
+  Employee,
+  HistoryMilestone,
+  MediaAsset,
+  Offer,
+  OfficeSettings,
+  VideoItem,
+} from "@/types/cms";
+
+interface HomeContentProps {
+  settings: OfficeSettings;
+  announcements: Announcement[];
+  offers: Offer[];
+  employees: Employee[];
+  photos: MediaAsset[];
+  videos: VideoItem[];
+  milestones: HistoryMilestone[];
+}
+
+export function HomeContent({
+  settings,
+  announcements,
+  offers,
+  employees,
+  photos,
+  videos,
+  milestones,
+}: HomeContentProps) {
+  const { lang, t } = useLanguage();
+  const router = useRouter();
+  const [openHighlight, setOpenHighlight] = useState<number>(0);
+  const [bentoQuery, setBentoQuery] = useState("");
+
+  const handleBentoSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = bentoQuery.trim();
+    router.push(q ? `/news?q=${encodeURIComponent(q)}` : "/news");
+  };
+
+  const urgentAnnouncement =
+    announcements.find((a) => a.is_urgent) ?? announcements[0] ?? null;
+
+  const officeName = pickLocalized(
+    settings as unknown as Record<string, unknown>,
+    "office_name",
+    lang
+  );
+  const tagline = pickLocalized(
+    settings as unknown as Record<string, unknown>,
+    "tagline",
+    lang
+  );
+
+  const highlights = [
+    {
+      title:
+        lang === "ml"
+          ? "മുതിർന്ന പൗരന്മാർക്കായി പ്രത്യേക ഹെൽപ്പ് ഡെസ്ക്"
+          : "Priority Senior Citizen Help Desk",
+      body:
+        lang === "ml"
+          ? "എല്ലാ പ്രവൃത്തി ദിവസങ്ങളിലും രാവിലെ 10 മുതൽ ഉച്ചയ്ക്ക് 1 വരെ ക്യൂ നിൽക്കാതെ മുൻഗണനാ സേവനം ലഭ്യമാണ്."
+          : "Dedicated priority assistance counter every working day from 10:00 AM to 1:00 PM with zero queue wait.",
+    },
+    {
+      title:
+        lang === "ml"
+          ? "11kV ഫീഡർ & എ.ബി.സി. കേബിൾ നവീകരണം"
+          : "11kV Feeder & ABC Cable Modernization",
+      body:
+        lang === "ml"
+          ? "മഴക്കാലത്തെ വൈദ്യുതി തടസ്സങ്ങൾ കുറയ്ക്കുന്നതിനായി പ്രധാന പാതകളിൽ ഇൻസുലേറ്റഡ് എ.ബി.സി. കേബിളുകൾ സ്ഥാപിച്ചു."
+          : "Insulated Aerial Bunched Cables and automated sectionalizers reduce monsoon feeder interruptions by 65%.",
+    },
+    {
+      title:
+        lang === "ml"
+          ? "പുരപ്പുറ സോളാർ ഫെസിലിറ്റേഷൻ ഡെസ്ക്"
+          : "Rooftop Solar & Net-Metering Facilitation",
+      body:
+        lang === "ml"
+          ? "PM Surya Ghar സോളാർ പദ്ധതിയുടെ ഫീസിബിലിറ്റി പരിശോധനയും നെറ്റ് മീറ്റർ കമ്മീഷനിംഗും വേഗത്തിൽ പൂർത്തിയാക്കുന്നു."
+          : "Fast-track feasibility inspections and bi-directional net-meter commissioning for residential solar installations.",
+    },
+    {
+      title:
+        lang === "ml"
+          ? "24x7 അടിയന്തര തകരാർ പരിഹാര ടീം"
+          : "24x7 Rapid Fault Restoration",
+      body:
+        lang === "ml"
+          ? "വൈദ്യുതി തകരാറുകളും സുരക്ഷാ പ്രശ്നങ്ങളും 1912 എന്ന ടോൾ-ഫ്രീ നമ്പറിൽ ഉടൻ റിപ്പോർട്ട് ചെയ്യാം."
+          : "Round-the-clock field technicians coordinated through toll-free helpline 1912 for immediate fault response.",
+    },
+  ];
+
+  return (
+    <div className="bg-[var(--kseb-bg)]">
+      {/* 3. Hero Section — Full-Bleed Kerala Misty Hills & Substation Hero */}
+      <section className="kseb-hero-gradient relative w-full overflow-hidden px-4 pt-24 pb-12 text-white sm:px-8 sm:pt-28 sm:pb-16 lg:px-12 lg:pt-32 lg:pb-20 xl:px-16">
+        {/* Responsive Art-Directed Background Photograph (Mobile 9:16 / Tablet 4:3 / Desktop 16:9) */}
+        <picture>
+          <source
+            media="(max-width: 639px)"
+            srcSet="/images/kumbazha-hero-mobile.jpg"
+          />
+          <source
+            media="(max-width: 1023px)"
+            srcSet="/images/kumbazha-hero-tablet.jpg"
+          />
+          <img
+            src="/images/kumbazha-hero-desktop.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          />
+        </picture>
+        {/* Subtle Dark-Forest Contrast Scrim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(23,35,29,0.58) 0%, rgba(23,35,29,0.26) 48%, rgba(23,35,29,0.72) 100%)",
+          }}
+        />
+        <div className="relative z-10 flex w-full flex-col justify-between gap-7 sm:gap-10 lg:min-h-[450px] lg:gap-12">
+          {/* Top Row: Urgent Pill (first on mobile & desktop) + Desktop Top-Right Tagline/CTAs */}
+          <div className="flex flex-col items-start justify-between gap-5 lg:flex-row">
+            {urgentAnnouncement ? (
+              <Link
+                href="/news"
+                className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-xs hover:bg-white/25 sm:max-w-xl sm:px-4"
+              >
+                <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#E8B84A]" />
+                <span className="line-clamp-2 sm:line-clamp-1">
+                  {pickLocalized(
+                    urgentAnnouncement as unknown as Record<string, unknown>,
+                    "title",
+                    lang
+                  )}
+                </span>
+              </Link>
+            ) : (
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-xs">
+                <Zap className="h-3.5 w-3.5 text-[#E8B84A]" aria-hidden="true" />
+                <span>
+                  {settings.office_code} • {t.site.officialPortalBadge}
+                </span>
+              </div>
+            )}
+
+            {/* Desktop-only top-right tagline & CTAs (on mobile these appear logically BELOW the H1) */}
+            <div className="hidden max-w-md space-y-4 lg:block lg:text-left">
+              <p className="text-base leading-relaxed text-white/95">
+                {tagline}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/offers"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DCE6D3] px-5 py-2 text-sm font-semibold text-[#17231D] transition-colors hover:bg-white"
+                >
+                  <span>{t.home.heroCtaPrimary}</span>
+                </Link>
+                <Link
+                  href="/news"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/50 bg-white/10 px-5 py-2 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
+                >
+                  <Bell className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.home.heroCtaSecondary}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Display Title + Mobile Tagline & CTAs */}
+          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+            <div className="max-w-4xl space-y-3">
+              <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.5rem] leading-[1.12]">
+                {officeName}
+              </h1>
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5 sm:gap-3">
+                <span className="inline-flex items-center gap-2 text-base font-medium text-white/95 sm:text-2xl lg:text-3xl">
+                  <ArrowRight className="h-5 w-5 sm:h-7 sm:w-7" aria-hidden="true" />
+                  <span>
+                    {lang === "ml"
+                      ? "സുതാര്യമായ പൊതുജന സേവനം"
+                      : "Transparent Citizen Services"}
+                  </span>
+                </span>
+                <div className="flex items-center -space-x-2">
+                  {employees.slice(0, 3).map((emp) => (
+                    <span
+                      key={emp.id}
+                      title={emp.name_en}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#176B45] text-[11px] font-bold text-white sm:h-10 sm:w-10 sm:text-xs"
+                    >
+                      {emp.name_en.charAt(0)}
+                    </span>
+                  ))}
+                  <Link
+                    href="/team"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#17231D] text-[11px] font-bold text-white hover:bg-[#176B45] sm:h-10 sm:w-10 sm:text-xs"
+                    aria-label={t.home.viewFullTeam}
+                  >
+                    +
+                  </Link>
+                </div>
+              </div>
+
+              {/* Mobile-only tagline & CTAs in logical order right below Title */}
+              <div className="space-y-4 pt-2 lg:hidden">
+                <p className="max-w-md text-sm leading-relaxed text-white/95 sm:text-base">
+                  {tagline}
+                </p>
+                <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
+                  <Link
+                    href="/offers"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#DCE6D3] px-4 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:bg-white sm:px-5 sm:text-sm"
+                  >
+                    <span>{t.home.heroCtaPrimary}</span>
+                  </Link>
+                  <Link
+                    href="/news"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-white/50 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 sm:px-5 sm:text-sm"
+                  >
+                    <Bell className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{t.home.heroCtaSecondary}</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <a
+              href="#quick-services"
+              aria-label="Scroll to quick services"
+              className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/10 text-white backdrop-blur-xs transition-colors hover:bg-white/20 sm:inline-flex"
+            >
+              <ArrowDown className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Official Consumer Portal & Quick-Access Strip (2-col grid on mobile, flex strip on tablet/desktop) */}
+      <section
+        id="quick-services"
+        className="border-b border-[#EEF2EE] bg-white py-4 sm:py-6"
+      >
+        <div className="grid w-full grid-cols-2 gap-2.5 px-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-8 lg:px-12 xl:px-16">
+          <a
+            href={settings.official_bill_payment_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[46px] items-center justify-between gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#176B45] hover:text-[#176B45] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
+          >
+            <span className="flex items-center gap-1.5 min-w-0">
+              <CreditCard className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
+              <span className="truncate">{t.home.services.billPay}</span>
+            </span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+          </a>
+          <a
+            href={settings.official_consumer_portal_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[46px] items-center justify-between gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#164B70] hover:text-[#164B70] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
+          >
+            <span className="flex items-center gap-1.5 min-w-0">
+              <PlusCircle className="h-4 w-4 shrink-0 text-[#164B70]" aria-hidden="true" />
+              <span className="truncate">{t.home.services.newConnection}</span>
+            </span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+          </a>
+          <a
+            href={settings.official_complaint_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[46px] items-center justify-between gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#B54708] hover:text-[#B54708] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
+          >
+            <span className="flex items-center gap-1.5 min-w-0">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-[#B54708]" aria-hidden="true" />
+              <span className="truncate">{t.home.services.complaint}</span>
+            </span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+          </a>
+          <Link
+            href="/about"
+            className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#176B45] hover:text-[#176B45] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
+          >
+            <Building2 className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
+            <span className="truncate">{t.nav.about}</span>
+          </Link>
+          <Link
+            href="/gallery"
+            className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#164B70] hover:text-[#164B70] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
+          >
+            <ImageIcon className="h-4 w-4 shrink-0 text-[#164B70]" aria-hidden="true" />
+            <span className="truncate">{t.nav.gallery}</span>
+          </Link>
+          <Link
+            href="/history"
+            className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#176B45] hover:text-[#176B45] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
+          >
+            <History className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
+            <span className="truncate">{t.nav.history}</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* 4B. Bento Consumer Hub */}
+      <section className="w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="flex flex-col justify-between gap-8 lg:col-span-5">
+            <div className="space-y-5">
+              <h2 className="text-3xl font-extrabold tracking-[-0.035em] leading-[1.1] text-[#111312] sm:text-4xl lg:text-[2.85rem]">
+                {lang === "ml"
+                  ? "വൈദ്യുതി സേവനങ്ങൾ വേഗത്തിൽ കണ്ടെത്താം"
+                  : "Quick Access to Public Power Services"}
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed text-[#526259] sm:text-base">
+                {lang === "ml"
+                  ? "കുമ്പഴ സെക്ഷൻ ഓഫീസിലെ അറിയിപ്പുകൾ, പദ്ധതികൾ, അടിയന്തര സഹായം എന്നിവ ഒറ്റ ക്ലിക്കിൽ ലഭ്യമാണ്."
+                  : "Search official Kumbazha section notices, explore active schemes, or reach our 24x7 emergency helpline."}
+              </p>
+
+              <form
+                onSubmit={handleBentoSearch}
+                className="flex max-w-md items-center rounded-full border border-[#D7E0D9] bg-white p-1.5 shadow-xs focus-within:border-[#176B45]"
+              >
+                <input
+                  type="search"
+                  value={bentoQuery}
+                  onChange={(e) => setBentoQuery(e.target.value)}
+                  placeholder={t.news.searchPlaceholder}
+                  aria-label={t.news.searchPlaceholder}
+                  className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-[#111312] placeholder:text-[#64736A] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label="Search announcements"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#111312] text-white transition-colors hover:bg-[#176B45] cursor-pointer"
+                >
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </form>
+            </div>
+
+            <div className="flex items-center gap-3 pt-2">
+              <div className="flex items-center -space-x-3">
+                <Link
+                  href="/gallery?tab=videos"
+                  aria-label={t.home.videoPreviewTitle}
+                  className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-[#111312] text-white shadow-sm hover:bg-[#176B45]"
+                >
+                  <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+                </Link>
+                {employees.slice(0, 2).map((emp) => (
+                  <Link
+                    key={emp.id}
+                    href="/team"
+                    title={emp.name_en}
+                    className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-[#DCE6D3] text-sm font-bold text-[#17231D] shadow-xs hover:z-20"
+                  >
+                    {emp.name_en.charAt(0)}
+                  </Link>
+                ))}
+              </div>
+              <div className="text-xs leading-snug text-[#526259]">
+                <p className="font-bold text-[#111312]">{t.home.meetTeamTitle}</p>
+                <p>{settings.office_code}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4 lg:col-span-7">
+            <div
+              className="kseb-featured-gradient relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-3xl p-6 text-white sm:min-h-[250px] sm:p-8"
+            >
+              <div className="space-y-2">
+                <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white">
+                  {t.home.latestNewsTitle}
+                </span>
+                <h3 className="max-w-xl text-2xl font-bold tracking-[-0.02em] leading-snug text-white sm:text-3xl">
+                  {urgentAnnouncement
+                    ? pickLocalized(
+                        urgentAnnouncement as unknown as Record<string, unknown>,
+                        "title",
+                        lang
+                      )
+                    : t.home.latestNewsTitle}
+                </h3>
+              </div>
+
+              <div className="pt-6">
+                <Link
+                  href="/news"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-sm font-semibold text-[#111312] shadow-xs transition-colors hover:bg-white"
+                >
+                  <span>{t.home.viewAllNews}</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-full bg-[var(--kseb-ink)] px-4 py-3.5 text-white sm:px-6 sm:py-4">
+              <span className="text-base font-bold tracking-tight sm:text-2xl whitespace-nowrap">
+                1912 • 24x7
+              </span>
+              <span className="text-xs font-medium text-white/90 sm:text-base text-right">
+                {t.contact.emergency}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <Link
+                href="/about"
+                className="group flex min-h-[125px] flex-col justify-between rounded-2xl bg-[var(--kseb-sage)] p-4 text-[var(--kseb-ink)] transition-colors hover:bg-[var(--kseb-sage-hover)] sm:min-h-[155px] sm:rounded-3xl sm:p-6"
+              >
+                <h3 className="text-sm font-bold tracking-tight sm:text-xl">
+                  {t.about.title}
+                </h3>
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--kseb-surface)] text-[var(--kseb-ink)] shadow-xs sm:h-10 sm:w-10">
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Link>
+
+              <Link
+                href="/contact"
+                className="group flex min-h-[125px] flex-col justify-between rounded-2xl bg-[var(--kseb-secondary)] p-4 text-white transition-colors hover:bg-[var(--kseb-secondary-hover)] sm:min-h-[155px] sm:rounded-3xl sm:p-6"
+              >
+                <h3 className="text-sm font-bold tracking-tight sm:text-xl">
+                  {t.home.contactPreviewTitle}
+                </h3>
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--kseb-surface)] text-[var(--kseb-ink)] shadow-xs sm:h-10 sm:w-10">
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. About Our Office + Big 3-Column Metrics */}
+      <section className="w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-6">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
+              {t.nav.about}
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-[#17231D] sm:text-4xl leading-tight">
+              {lang === "ml"
+                ? "വിശ്വസനീയമായ സേവനം. ജനങ്ങളാൽ നയിക്കപ്പെടുന്നത്."
+                : "Driven by Public Service. Powered by Reliability."}
+            </h2>
+            <p className="text-sm text-[#526259] sm:text-base leading-relaxed">
+              {lang === "ml"
+                ? "28,000-ത്തിലധികം ഗാർഹിക, വാണിജ്യ, കാർഷിക ഉപഭോക്താക്കൾക്ക് തടസ്സരഹിതമായ വൈദ്യുതിയും വേഗത്തിലുള്ള തകരാർ പരിഹാരവും ഉറപ്പാക്കുന്ന പ്രാദേശിക സെക്ഷൻ ഓഫീസ്."
+                : "Serving over 28,000 domestic, commercial, and agricultural consumers with modernized 11kV feeders, rapid fault restoration, and dedicated citizen support."}
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/about"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DCE6D3] px-6 py-2.5 text-sm font-semibold text-[#17231D] transition-colors hover:bg-[#C8D7BC]"
+              >
+                <span>{t.common.readMore}</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="relative overflow-hidden rounded-3xl bg-[var(--kseb-sage)] p-6 sm:p-8">
+              <div className="grid gap-4 sm:grid-cols-2 items-center">
+                <div className="space-y-3">
+                  <Badge variant="default" className="bg-[var(--kseb-surface)] text-[var(--kseb-primary)]">
+                    {settings.office_code}
+                  </Badge>
+                  <p className="text-lg font-bold text-[var(--kseb-text)]">
+                    {lang === "ml"
+                      ? "24x7 അടിയന്തര സഹായം"
+                      : "24x7 Emergency Support"}
+                  </p>
+                  <p className="text-2xl font-extrabold text-[var(--kseb-secondary)]">
+                    {settings.phone_emergency}
+                  </p>
+                  <p className="text-xs text-[var(--kseb-muted)]">
+                    {pickLocalized(
+                      settings as unknown as Record<string, unknown>,
+                      "working_hours",
+                      lang
+                    )}
+                  </p>
+                </div>
+                <div className="overflow-hidden rounded-2xl border border-white/60 bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/kumbazha-substation.jpg"
+                    alt={officeName}
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 3 Big Metrics Row (side-by-side on mobile & desktop) */}
+        <div className="mt-10 grid grid-cols-3 gap-3 border-y border-[#EEF2EE] py-6 sm:mt-12 sm:gap-6 sm:py-8">
+          <div>
+            <p className="text-2xl font-bold tracking-tight text-[#17231D] sm:text-5xl">
+              28K+
+            </p>
+            <p className="mt-1 text-xs text-[#64736A] sm:text-sm">
+              {lang === "ml" ? "ഉപഭോക്താക്കൾ" : "Active Consumers"}
+            </p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold tracking-tight text-[#17231D] sm:text-5xl">
+              1974
+            </p>
+            <p className="mt-1 text-xs text-[#64736A] sm:text-sm">
+              {lang === "ml" ? "സ്ഥാപിത വർഷം" : "Established"}
+            </p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold tracking-tight text-[#17231D] sm:text-5xl">
+              65%
+            </p>
+            <p className="mt-1 text-xs text-[#64736A] sm:text-sm">
+              {lang === "ml"
+                ? "തകരാർ കുറവ് (ABC)"
+                : "Fault Reduction"}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Current Schemes & Offers — 3-Card Editorial Grid */}
+      <section className="w-full bg-[var(--kseb-surface)] px-4 py-10 sm:px-8 sm:py-14 lg:px-12 xl:px-16">
+        <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
+              {t.nav.offers}
+            </span>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#17231D] sm:text-3xl">
+              {t.home.currentOffersTitle}
+            </h2>
+          </div>
+          <Link
+            href="/offers"
+            className="inline-flex min-h-[40px] items-center gap-2 self-start rounded-full bg-[#DCE6D3] px-5 py-2 text-sm font-semibold text-[#17231D] hover:bg-[#C8D7BC]"
+          >
+            <span>{t.home.viewAllOffers}</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {offers.slice(0, 3).map((offer) => (
+            <div
+              key={offer.id}
+              className="flex flex-col justify-between rounded-2xl border border-[var(--kseb-border)] bg-[var(--kseb-bg)] p-6 transition-all hover:border-[var(--kseb-primary)] hover:bg-[var(--kseb-surface)] hover:shadow-sm"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DCE6D3] text-[#176B45]">
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="text-xs font-medium text-[#64736A]">
+                    {formatDate(offer.expiry_date, lang)}
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold text-[#17231D]">
+                  {pickLocalized(
+                    offer as unknown as Record<string, unknown>,
+                    "title",
+                    lang
+                  )}
+                </h3>
+                <p className="text-sm text-[#526259] line-clamp-3">
+                  {pickLocalized(
+                    offer as unknown as Record<string, unknown>,
+                    "description",
+                    lang
+                  )}
+                </p>
+              </div>
+              <div className="pt-5">
+                <Link
+                  href="/offers"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#17231D] hover:text-[#176B45]"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#17231D] text-white">
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>{t.common.readMore}</span>
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 7. Office Highlights Split Section with Accordion */}
+      <section className="w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-3xl border border-[#D7E0D9] bg-[#F7F9F7]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/rooftop-solar.jpg"
+                alt={t.home.highlightsTitle}
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-5 lg:col-span-7">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
+                {t.home.highlightsTitle}
+              </span>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#17231D] sm:text-3xl">
+                {lang === "ml"
+                  ? "വിശ്വാസത്തിലും കാര്യക്ഷമതയിലും അധിഷ്ഠിതം"
+                  : "Built on Trust, Driven by Citizen Service"}
+              </h2>
+            </div>
+
+            <div className="divide-y divide-[#D7E0D9] border-y border-[#D7E0D9]">
+              {highlights.map((item, idx) => {
+                const isOpen = openHighlight === idx;
+                return (
+                  <div key={item.title} className="py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => setOpenHighlight(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center justify-between gap-3 text-left font-semibold text-[#17231D] cursor-pointer"
+                    >
+                      <span className="text-sm sm:text-base">{item.title}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-[#526259] transition-transform ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2 text-sm text-[#526259] leading-relaxed">
+                        {item.body}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div>
+              <Link
+                href="/team"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DCE6D3] px-5 py-2 text-sm font-semibold text-[#17231D] hover:bg-[#C8D7BC]"
+              >
+                <Users className="h-4 w-4" aria-hidden="true" />
+                <span>{t.home.viewFullTeam}</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Photo & Video Gallery Showcase */}
+      <section className="border-y border-[#EEF2EE] bg-[#F7F9F7] py-12 sm:py-16">
+        <div className="w-full space-y-8 px-4 sm:px-8 lg:px-12 xl:px-16">
+          <div className="text-center space-y-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
+              {t.nav.gallery}
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-[#17231D] sm:text-3xl">
+              {t.home.photoPreviewTitle} & {t.home.videoPreviewTitle}
+            </h2>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {photos.slice(0, 3).map((photo) => (
+              <Link
+                key={photo.id}
+                href="/gallery"
+                className="group space-y-3"
+              >
+                <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#D7E0D9] bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photo.thumbnail_url}
+                    alt={pickLocalized(
+                      photo as unknown as Record<string, unknown>,
+                      "alt",
+                      lang
+                    )}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-[#64736A]">
+                    {pickLocalized(
+                      photo as unknown as Record<string, unknown>,
+                      "category",
+                      lang
+                    )}
+                  </p>
+                  <h3 className="text-base font-bold text-[#17231D] group-hover:text-[#176B45]">
+                    {pickLocalized(
+                      photo as unknown as Record<string, unknown>,
+                      "title",
+                      lang
+                    )}
+                  </h3>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Video strip (click-to-open, never autoplays) */}
+          {videos.length > 0 && (
+            <div className="grid gap-4 pt-2 sm:grid-cols-2">
+              {videos.slice(0, 2).map((video) => (
+                <Link
+                  key={video.id}
+                  href="/gallery?tab=videos"
+                  className="flex items-center gap-4 rounded-2xl border border-[#D7E0D9] bg-white p-3 transition-colors hover:border-[#176B45]"
+                >
+                  <div className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-xl bg-[#17231D]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={video.thumbnail_url}
+                      alt={pickLocalized(
+                        video as unknown as Record<string, unknown>,
+                        "title",
+                        lang
+                      )}
+                      loading="lazy"
+                      className="h-full w-full object-cover opacity-85"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#17231D]">
+                        <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                      </span>
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-semibold text-[#164B70]">
+                      {video.duration_label}
+                    </span>
+                    <h3 className="text-sm font-bold text-[#17231D] line-clamp-2">
+                      {pickLocalized(
+                        video as unknown as Record<string, unknown>,
+                        "title",
+                        lang
+                      )}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[#526259] line-clamp-2">
+                      {pickLocalized(
+                        video as unknown as Record<string, unknown>,
+                        "description",
+                        lang
+                      )}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          <div className="text-center pt-2">
+            <Link
+              href="/gallery"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DCE6D3] px-6 py-2.5 text-sm font-semibold text-[#17231D] hover:bg-[#C8D7BC]"
+            >
+              <span>{t.home.viewGallery}</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Meet Our Officers & Staff */}
+      <section className="w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
+              {t.nav.team}
+            </span>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#17231D] sm:text-3xl">
+              {t.home.meetTeamTitle}
+            </h2>
+          </div>
+          <Link
+            href="/team"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#DCE6D3] px-5 py-2 text-sm font-semibold text-[#17231D] hover:bg-[#C8D7BC]"
+          >
+            <span>{t.home.viewFullTeam}</span>
+          </Link>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {employees.slice(0, 4).map((emp) => (
+            <div
+              key={emp.id}
+              className="rounded-2xl border border-[#EEF2EE] bg-[#F7F9F7] p-5"
+            >
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#176B45] text-base font-bold text-white">
+                {emp.name_en.charAt(0)}
+              </div>
+              <h3 className="text-base font-bold text-[#17231D]">
+                {pickLocalized(
+                  emp as unknown as Record<string, unknown>,
+                  "name",
+                  lang
+                )}
+              </h3>
+              <p className="text-xs font-semibold text-[#176B45]">
+                {pickLocalized(
+                  emp as unknown as Record<string, unknown>,
+                  "designation",
+                  lang
+                )}
+              </p>
+              <p className="mt-2 text-xs text-[#526259] line-clamp-2">
+                {pickLocalized(
+                  emp as unknown as Record<string, unknown>,
+                  "responsibilities",
+                  lang
+                )}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 10. Latest Announcements & Updates */}
+      <section className="border-t border-[#EEF2EE] bg-white py-12 sm:py-14">
+        <div className="w-full space-y-8 px-4 sm:px-8 lg:px-12 xl:px-16">
+          <div className="text-center space-y-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
+              {t.nav.news}
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-[#17231D] sm:text-3xl">
+              {t.home.latestNewsTitle}
+            </h2>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {announcements.slice(0, 3).map((item) => (
+              <Link
+                key={item.id}
+                href="/news"
+                className="flex flex-col justify-between rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] p-5 transition-colors hover:border-[#176B45] hover:bg-white"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant={item.is_urgent ? "highlight" : "secondary"}>
+                      {t.news.categories[item.category]}
+                    </Badge>
+                    <span className="text-xs text-[#64736A]">
+                      {formatDate(item.published_at, lang)}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-bold text-[#17231D]">
+                    {pickLocalized(
+                      item as unknown as Record<string, unknown>,
+                      "title",
+                      lang
+                    )}
+                  </h3>
+                  <p className="text-sm text-[#526259] line-clamp-2">
+                    {pickLocalized(
+                      item as unknown as Record<string, unknown>,
+                      "summary",
+                      lang
+                    )}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#176B45]">
+                  {t.common.readMore} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          {/* 11. Office History & 12. Contact Summary Row */}
+          <div className="grid gap-6 pt-4 lg:grid-cols-12">
+            <div className="rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] p-6 lg:col-span-7 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="flex items-center gap-2 text-lg font-bold text-[#17231D]">
+                  <History className="h-5 w-5 text-[#176B45]" aria-hidden="true" />
+                  <span>{t.home.historyPreviewTitle}</span>
+                </h3>
+                <Link
+                  href="/history"
+                  className="text-xs font-semibold text-[#176B45] hover:underline"
+                >
+                  {t.home.viewHistory} →
+                </Link>
+              </div>
+              <div className="space-y-3">
+                {milestones.slice(0, 3).map((m) => (
+                  <div
+                    key={m.id}
+                    className="flex items-start gap-3 rounded-xl bg-white p-3.5 border border-[#EEF2EE]"
+                  >
+                    <span className="shrink-0 rounded-full bg-[#176B45] px-3 py-1 text-xs font-bold text-white">
+                      {m.year}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#17231D]">
+                        {pickLocalized(
+                          m as unknown as Record<string, unknown>,
+                          "title",
+                          lang
+                        )}
+                      </p>
+                      <p className="text-xs text-[#526259] line-clamp-2">
+                        {pickLocalized(
+                          m as unknown as Record<string, unknown>,
+                          "description",
+                          lang
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] p-6 lg:col-span-5 space-y-4">
+              <h3 className="text-lg font-bold text-[#17231D]">
+                {t.home.contactPreviewTitle}
+              </h3>
+              <div className="space-y-3 text-sm text-[#526259]">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
+                  <span>
+                    {pickLocalized(
+                      settings as unknown as Record<string, unknown>,
+                      "address",
+                      lang
+                    )}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Clock className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
+                  <span>
+                    {pickLocalized(
+                      settings as unknown as Record<string, unknown>,
+                      "working_hours",
+                      lang
+                    )}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Phone className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
+                  <div className="flex flex-wrap gap-x-2">
+                    {splitPhoneNumbers(settings.phone_primary).map((num, idx) => (
+                      <React.Fragment key={num}>
+                        {idx > 0 && <span aria-hidden="true">/</span>}
+                        <a
+                          href={`tel:${num}`}
+                          className="font-semibold text-[#17231D] hover:underline"
+                        >
+                          {num}
+                        </a>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Mail className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
+                  <a href={`mailto:${settings.email}`} className="break-all hover:underline">
+                    {settings.email}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

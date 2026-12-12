@@ -1,0 +1,213 @@
+"use client";
+
+import React from "react";
+import {
+  Clock,
+  ExternalLink,
+  HelpCircle,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldAlert,
+} from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
+import { pickLocalized } from "@/lib/i18n/dictionary";
+import { splitPhoneNumbers } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { FaqItem, OfficeSettings } from "@/types/cms";
+
+export function ContactContent({
+  settings,
+  faqs,
+}: {
+  settings: OfficeSettings;
+  faqs: FaqItem[];
+}) {
+  const { lang, t } = useLanguage();
+
+  return (
+    <div className="space-y-8">
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Contact Details */}
+        <Card className="lg:col-span-6">
+          <CardHeader>
+            <CardTitle>{t.contact.title}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5 text-base">
+            <div className="flex items-start gap-3">
+              <MapPin className="mt-1 h-5 w-5 shrink-0 text-[#176B45]" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#526259]">
+                  {t.contact.address}
+                </p>
+                <p className="mt-0.5 font-medium text-[#17231D]">
+                  {pickLocalized(
+                    settings as unknown as Record<string, unknown>,
+                    "address",
+                    lang
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <Clock className="mt-1 h-5 w-5 shrink-0 text-[#176B45]" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#526259]">
+                  {t.contact.workingHours}
+                </p>
+                <p className="mt-0.5 font-medium text-[#17231D]">
+                  {pickLocalized(
+                    settings as unknown as Record<string, unknown>,
+                    "working_hours",
+                    lang
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <Phone className="mt-1 h-5 w-5 shrink-0 text-[#176B45]" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#526259]">
+                  {t.contact.phone}
+                </p>
+                <div className="mt-0.5 flex flex-wrap gap-x-2">
+                  {splitPhoneNumbers(settings.phone_primary).map((num, idx) => (
+                    <React.Fragment key={num}>
+                      {idx > 0 && <span aria-hidden="true">/</span>}
+                      <a
+                        href={`tel:${num}`}
+                        className="font-semibold text-[#164B70] hover:underline"
+                      >
+                        {num}
+                      </a>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 rounded-lg bg-[#FDF5DE] p-3.5 border border-[#E8B84A]">
+              <ShieldAlert className="mt-1 h-5 w-5 shrink-0 text-[#B54708]" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#805B07]">
+                  {t.contact.emergency}
+                </p>
+                <p className="mt-0.5 text-lg font-bold text-[#17231D]">
+                  {settings.phone_emergency}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <Mail className="mt-1 h-5 w-5 shrink-0 text-[#176B45]" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#526259]">
+                  {t.contact.email}
+                </p>
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="mt-0.5 block font-medium text-[#164B70] hover:underline break-all"
+                >
+                  {settings.email}
+                </a>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Official Consumer Services & Map */}
+        <div className="space-y-6 lg:col-span-6">
+          <Card className="border-[#C0D5E4] bg-[#F7F9F7]">
+            <CardHeader>
+              <CardTitle className="text-[#164B70]">
+                {t.contact.officialServicesTitle}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-[#526259]">
+                {t.contact.officialServicesNote}
+              </p>
+              <div className="flex flex-col gap-2.5">
+                <a
+                  href={settings.official_bill_payment_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[44px] items-center justify-between rounded-lg border border-[#D7E0D9] bg-white px-4 py-2.5 text-sm font-semibold text-[#176B45] hover:bg-[#E6F2EC]"
+                >
+                  <span>{t.home.services.billPay}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={settings.official_consumer_portal_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[44px] items-center justify-between rounded-lg border border-[#D7E0D9] bg-white px-4 py-2.5 text-sm font-semibold text-[#164B70] hover:bg-[#E7EFF5]"
+                >
+                  <span>{t.home.services.newConnection}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={settings.official_complaint_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[44px] items-center justify-between rounded-lg border border-[#D7E0D9] bg-white px-4 py-2.5 text-sm font-semibold text-[#B54708] hover:bg-[#FDF5DE]"
+                >
+                  <span>{t.home.services.complaint}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </CardContent>
+          </Card>
+
+          {settings.map_embed_url && (
+            <Card className="overflow-hidden">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">{t.contact.mapTitle}</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <iframe
+                  title={t.contact.mapTitle}
+                  src={settings.map_embed_url}
+                  className="h-64 w-full border-0"
+                  loading="lazy"
+                />
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      {/* FAQs */}
+      <section className="space-y-4">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-[#17231D] sm:text-2xl">
+          <HelpCircle className="h-5 w-5 text-[#176B45]" aria-hidden="true" />
+          <span>{t.contact.faqTitle}</span>
+        </h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          {faqs.map((faq) => (
+            <Card key={faq.id}>
+              <CardContent className="space-y-2 p-5">
+                <h3 className="text-base font-bold text-[#17231D]">
+                  {pickLocalized(
+                    faq as unknown as Record<string, unknown>,
+                    "question",
+                    lang
+                  )}
+                </h3>
+                <p className="text-sm text-[#526259] leading-relaxed">
+                  {pickLocalized(
+                    faq as unknown as Record<string, unknown>,
+                    "answer",
+                    lang
+                  )}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

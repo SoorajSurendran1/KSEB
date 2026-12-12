@@ -1,0 +1,116 @@
+import { NextRequest, NextResponse } from "next/server";
+import { verifySameOrigin } from "@/lib/auth/csrf";
+import { requireRole } from "@/lib/auth/session";
+import { getCmsConfig } from "@/lib/cms/config";
+import { recordActivityLog } from "@/lib/cms/client";
+import {
+  ALLOWED_UPLOAD_MIME_TYPES,
+  MAX_UPLOAD_BYTES,
+  validateUploadSignature,
+} from "@/lib/validation/schemas";
+
+export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  }
+
+  const auth = await requireRole([
+    "SUPER_ADMIN",
+    "EDITOR",
+    "APPROVER",
+    "MEDIA_MANAGER",
+  ]);
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const formData = await req.formData().catch(() => null);
+  if (!formData) {
+    return NextResponse.json({ error: "Multipart form data required" }, { status: 400 });
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return NextResponse.json({ error: "File is required" }, { status: 400 });
+  }
+
+  if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
+    return NextResponse.json(
+      { error: "File size must be between 1 byte and 10 MB" },
+      { status: 400 }
+    );
+  }
+
+  if (!ALLOWED_UPLOAD_MIME_TYPES.has(file.type)) {
+    return NextResponse.json(
+      { error: "Unsupported file type. Allowed: JPEG, PNG, WebP, AVIF, PDF" },
+      { status: 400 }
+    );
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (!validateUploadSignature(buffer, file.type)) {
+    return NextResponse.json(
+      { error: "File header does not match declared MIME type" },
+      { status: 400 }
+    );
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
+  const cfg = getCmsConfig();
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
+
+  if (!cfg.useDevFallback && cfg.directusUrl && cfg.staticToken) {
+    const directusForm = new FormData();
+    directusForm.append("file", new Blob([buffer], { type: file.type }), safeName);
+    const res = await fetch(`${cfg.directusUrl}/files`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${cfg.staticToken}` },
+      body: directusForm,
+    });
+    if (!res.ok) {
+      return NextResponse.json(
+        { error: "Directus file upload failed" },
+        { status: 502 }
+      );
+    }
+    const json = (await res.json()) as { data: { id: string } };
+    const url = `${cfg.directusUrl}/assets/${json.data.id}`;
+    await recordActivityLog({
+      actor_id: auth.user.id,
+      actor_name: auth.user.name,
+      actor_role: auth.user.role,
+      action: "UPLOAD_FILE",
+      entity_type: "file",
+      entity_id: json.data.id,
+      summary: `Uploaded ${safeName} (${file.type})`,
+      ip_address: ip,
+    });
+    return NextResponse.json({
+      url,
+      fileName: safeName,
+      mimeType: file.type,
+      sizeBytes: file.size,
+    });
+  }
+
+  // Dev fallback returns a validated safe local placeholder URL
+  await recordActivityLog({
+    actor_id: auth.user.id,
+    actor_name: auth.user.name,
+    actor_role: auth.user.role,
+    action: "UPLOAD_FILE_DEV",
+    entity_type: "file",
+    entity_id: safeName,
+    summary: `Validated upload ${safeName} (${file.type}, ${file.size} bytes)`,
+    ip_address: ip,
+  });
+
+  return NextResponse.json({
+    url: file.type === "application/pdf" ? "/sample-docs/uploaded.pdf" : "/images/gallery-substation.svg",
+    fileName: safeName,
+    mimeType: file.type,
+    sizeBytes: file.size,
+  });
+}

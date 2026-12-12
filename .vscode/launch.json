@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "KSEB Portal: Next.js Dev Server",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/web",
+      "env": {
+        "CMS_DEMO_MODE": "true",
+        "ADMIN_SESSION_SECRET": "dev-only-kseb-portal-session-secret-change-me-32chars",
+        "DEV_ADMIN_PASSWORD": "Kseb@2026"
+      }
+    },
+    {
+      "name": "KSEB Portal: Production Build & Start",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run build && npm run start",
+      "cwd": "${workspaceFolder}/web",
+      "env": {
+        "CMS_DEMO_MODE": "true",
+        "ADMIN_SESSION_SECRET": "dev-only-kseb-portal-session-secret-change-me-32chars",
+        "DEV_ADMIN_PASSWORD": "Kseb@2026"
+      }
+    }
+  ]
+}

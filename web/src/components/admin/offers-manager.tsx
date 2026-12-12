@@ -1,0 +1,244 @@
+"use client";
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Plus, Send, Trash2 } from "lucide-react";
+import { BilingualField } from "@/components/admin/bilingual-field";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import type { ContentStatus, Offer, UserRole } from "@/types/cms";
+
+export function OffersManager({
+  initialOffers,
+  userRole,
+}: {
+  initialOffers: Offer[];
+  userRole: UserRole;
+}) {
+  const router = useRouter();
+  const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [titleMl, setTitleMl] = useState("");
+  const [titleEn, setTitleEn] = useState("");
+  const [descMl, setDescMl] = useState("");
+  const [descEn, setDescEn] = useState("");
+  const [eligMl, setEligMl] = useState("");
+  const [eligEn, setEligEn] = useState("");
+  const [procMl, setProcMl] = useState("");
+  const [procEn, setProcEn] = useState("");
+  const [startDate, setStartDate] = useState("2026-12-01");
+  const [expiryDate, setExpiryDate] = useState("2027-06-30");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const reset = () => {
+    setEditingId(null);
+    setTitleMl("");
+    setTitleEn("");
+    setDescMl("");
+    setDescEn("");
+    setEligMl("");
+    setEligEn("");
+    setProcMl("");
+    setProcEn("");
+  };
+
+  const loadForEdit = (o: Offer) => {
+    setEditingId(o.id);
+    setTitleMl(o.title_ml);
+    setTitleEn(o.title_en);
+    setDescMl(o.description_ml);
+    setDescEn(o.description_en);
+    setEligMl(o.eligibility_ml);
+    setEligEn(o.eligibility_en);
+    setProcMl(o.procedure_ml);
+    setProcEn(o.procedure_en);
+    setStartDate(o.start_date);
+    setExpiryDate(o.expiry_date);
+  };
+
+  const saveOffer = async (targetStatus: ContentStatus) => {
+    setSaving(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          collection: "offers",
+          data: {
+            ...(editingId ? { id: editingId } : {}),
+            title_ml: titleMl,
+            title_en: titleEn,
+            description_ml: descMl,
+            description_en: descEn,
+            eligibility_ml: eligMl,
+            eligibility_en: eligEn,
+            procedure_ml: procMl,
+            procedure_en: procEn,
+            start_date: startDate,
+            expiry_date: expiryDate,
+            status: targetStatus,
+          },
+        }),
+      });
+      const json = (await res.json()) as { data?: Offer; error?: string };
+      if (!res.ok) {
+        setMsg(json.error || "Save failed");
+        return;
+      }
+      if (targetStatus === "pending_approval" && json.data) {
+        await fetch("/api/admin/approvals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "submit",
+            entity_type: "offer",
+            entity_id: json.data.id,
+            entity_title: titleEn || titleMl,
+          }),
+        });
+      }
+      reset();
+      setMsg("Scheme saved successfully.");
+      router.refresh();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    const res = await fetch(
+      `/api/admin/content?collection=offers&id=${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    );
+    if (res.ok) router.refresh();
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>{editingId ? "Edit Scheme / Offer" : "Add Scheme / Offer"}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {msg && (
+            <p className="rounded-lg bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]">
+              {msg}
+            </p>
+          )}
+          <BilingualField
+            label="Scheme Title"
+            mlValue={titleMl}
+            enValue={titleEn}
+            onMlChange={setTitleMl}
+            onEnChange={setTitleEn}
+            required
+          />
+          <BilingualField
+            label="Description"
+            mlValue={descMl}
+            enValue={descEn}
+            onMlChange={setDescMl}
+            onEnChange={setDescEn}
+            multiline
+            required
+          />
+          <BilingualField
+            label="Eligibility Criteria"
+            mlValue={eligMl}
+            enValue={eligEn}
+            onMlChange={setEligMl}
+            onEnChange={setEligEn}
+            multiline
+            required
+          />
+          <BilingualField
+            label="Application Procedure"
+            mlValue={procMl}
+            enValue={procEn}
+            onMlChange={setProcMl}
+            onEnChange={setProcEn}
+            multiline
+            required
+          />
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold">Start Date</label>
+              <Input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold">Expiry Date</label>
+              <Input
+                type="date"
+                value={expiryDate}
+                onChange={(e) => setExpiryDate(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" variant="outline" disabled={saving} onClick={() => saveOffer("draft")}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Save Draft</span>
+            </Button>
+            <Button type="button" variant="secondary" disabled={saving} onClick={() => saveOffer("pending_approval")}>
+              <Send className="h-4 w-4" aria-hidden="true" />
+              <span>Submit for Approval</span>
+            </Button>
+            {canPublish && (
+              <Button type="button" disabled={saving} onClick={() => saveOffer("published")}>
+                <span>Publish Scheme</span>
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Schemes & Offers ({initialOffers.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {initialOffers.map((o) => (
+            <div
+              key={o.id}
+              className="flex flex-col gap-3 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Badge variant={o.status === "published" ? "default" : "muted"}>
+                    {o.status}
+                  </Badge>
+                  <span className="text-xs text-[#526259]">
+                    {o.start_date} → {o.expiry_date}
+                  </span>
+                </div>
+                <p className="font-semibold text-[#17231D]">{o.title_en}</p>
+                <p className="text-sm text-[#526259]">{o.title_ml}</p>
+              </div>
+              <div className="flex gap-2">
+                <Button type="button" size="sm" variant="outline" onClick={() => loadForEdit(o)}>
+                  Edit
+                </Button>
+                {canPublish && (
+                  <Button type="button" size="sm" variant="destructive" onClick={() => handleDelete(o.id)}>
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
