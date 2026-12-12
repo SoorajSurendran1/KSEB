@@ -48,12 +48,12 @@ export function InitialLoader({ settings }: { settings: OfficeSettings }) {
       role="status"
       aria-live="polite"
       aria-label={t.common.loading}
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[var(--kseb-bg)] px-6 text-center transition-opacity duration-300 ${
+      className={`kseb-services-strip fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center text-white transition-opacity duration-300 ${
         fading ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      <div className="flex flex-col items-center gap-5 max-w-md">
-        <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-[var(--kseb-border)] bg-[var(--kseb-surface)] p-3 shadow-sm">
+      <div className="flex max-w-md flex-col items-center gap-5">
+        <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-white/25 bg-white p-3 shadow-xl">
           {logoSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -69,19 +69,19 @@ export function InitialLoader({ settings }: { settings: OfficeSettings }) {
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--kseb-secondary)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#E8B84A]">
             {settings.office_code} • {t.site.officialPortalBadge}
           </p>
-          <h2 className="text-lg font-bold text-[var(--kseb-text)] sm:text-xl">
+          <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
             {officeName}
           </h2>
         </div>
 
         <div
-          className="h-1.5 w-44 overflow-hidden rounded-full bg-[var(--kseb-border)]"
+          className="h-1.5 w-48 overflow-hidden rounded-full bg-white/15"
           aria-hidden="true"
         >
-          <div className="h-full w-1/2 animate-pulse rounded-full bg-[var(--kseb-primary)]" />
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-[#E8B84A]" />
         </div>
 
         <span className="sr-only">{t.common.loading}</span>

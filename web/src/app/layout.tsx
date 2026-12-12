@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import React, { Suspense } from "react";
 import { Plus_Jakarta_Sans, Noto_Sans_Malayalam } from "next/font/google";
 import "./globals.css";
 import { getServerLanguage } from "@/lib/i18n/server";
 import { LanguageProvider } from "@/components/providers/language-provider";
+import { NavigationLoader } from "@/components/layout/navigation-loader";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -45,6 +47,9 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[#F7F9F7] text-[#17231D] antialiased">
+        <Suspense fallback={null}>
+          <NavigationLoader />
+        </Suspense>
         <LanguageProvider initialLang={lang}>{children}</LanguageProvider>
       </body>
     </html>

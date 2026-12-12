@@ -15,7 +15,7 @@ export default async function PublicLayout({
     <div className="flex min-h-screen flex-col">
       <InitialLoader settings={settings} />
       <PublicHeader settings={settings} />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="kseb-subtle-gradient flex-1">
         {children}
       </main>
       <PublicFooter settings={settings} />

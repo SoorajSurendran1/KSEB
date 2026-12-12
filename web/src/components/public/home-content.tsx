@@ -25,7 +25,6 @@ import {
   ShieldAlert,
   Sparkles,
   Users,
-  Zap,
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { pickLocalized } from "@/lib/i18n/dictionary";
@@ -129,7 +128,7 @@ export function HomeContent({
   ];
 
   return (
-    <div className="bg-[var(--kseb-bg)]">
+    <div className="kseb-subtle-gradient">
       {/* 3. Hero Section — Full-Bleed Kerala Misty Hills & Substation Hero */}
       <section className="kseb-hero-gradient relative w-full overflow-hidden px-4 pt-24 pb-12 text-white sm:px-8 sm:pt-28 sm:pb-16 lg:px-12 lg:pt-32 lg:pb-20 xl:px-16">
         {/* Responsive Art-Directed Background Photograph (Mobile 9:16 / Tablet 4:3 / Desktop 16:9) */}
@@ -155,35 +154,12 @@ export function HomeContent({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(23,35,29,0.58) 0%, rgba(23,35,29,0.26) 48%, rgba(23,35,29,0.72) 100%)",
+              "linear-gradient(180deg, rgba(23,35,29,0.58) 0%, rgba(23,35,29,0.24) 48%, rgba(6,48,35,0.72) 100%)",
           }}
         />
         <div className="relative z-10 flex w-full flex-col justify-between gap-7 sm:gap-10 lg:min-h-[450px] lg:gap-12">
-          {/* Top Row: Urgent Pill (first on mobile & desktop) + Desktop Top-Right Tagline/CTAs */}
-          <div className="flex flex-col items-start justify-between gap-5 lg:flex-row">
-            {urgentAnnouncement ? (
-              <Link
-                href="/news"
-                className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-xs hover:bg-white/25 sm:max-w-xl sm:px-4"
-              >
-                <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#E8B84A]" />
-                <span className="line-clamp-2 sm:line-clamp-1">
-                  {pickLocalized(
-                    urgentAnnouncement as unknown as Record<string, unknown>,
-                    "title",
-                    lang
-                  )}
-                </span>
-              </Link>
-            ) : (
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-xs">
-                <Zap className="h-3.5 w-3.5 text-[#E8B84A]" aria-hidden="true" />
-                <span>
-                  {settings.office_code} • {t.site.officialPortalBadge}
-                </span>
-              </div>
-            )}
-
+          {/* Top Row: Clean Hero Landscape on Left + Desktop Top-Right Tagline/CTAs */}
+          <div className="flex flex-col items-start justify-end gap-5 lg:flex-row">
             {/* Desktop-only top-right tagline & CTAs (on mobile these appear logically BELOW the H1) */}
             <div className="hidden max-w-md space-y-4 lg:block lg:text-left">
               <p className="text-base leading-relaxed text-white/95">
@@ -198,9 +174,17 @@ export function HomeContent({
                 </Link>
                 <Link
                   href="/news"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/50 bg-white/10 px-5 py-2 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold text-white backdrop-blur-xs transition-colors ${
+                    urgentAnnouncement?.is_urgent
+                      ? "border border-[#FCA5A5]/75 bg-[#991B1B]/75 hover:bg-[#B42318]"
+                      : "border border-white/50 bg-white/10 hover:bg-white/20"
+                  }`}
                 >
-                  <Bell className="h-4 w-4" aria-hidden="true" />
+                  {urgentAnnouncement?.is_urgent ? (
+                    <span className="h-2 w-2 rounded-full bg-[#FCA5A5] animate-pulse" aria-hidden="true" />
+                  ) : (
+                    <Bell className="h-4 w-4" aria-hidden="true" />
+                  )}
                   <span>{t.home.heroCtaSecondary}</span>
                 </Link>
               </div>
@@ -256,9 +240,17 @@ export function HomeContent({
                   </Link>
                   <Link
                     href="/news"
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-white/50 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 sm:px-5 sm:text-sm"
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white backdrop-blur-xs transition-colors sm:px-5 sm:text-sm ${
+                      urgentAnnouncement?.is_urgent
+                        ? "border border-[#FCA5A5]/75 bg-[#991B1B]/80 hover:bg-[#B42318]"
+                        : "border border-white/50 bg-white/10 hover:bg-white/20"
+                    }`}
                   >
-                    <Bell className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {urgentAnnouncement?.is_urgent ? (
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#FCA5A5] animate-pulse" aria-hidden="true" />
+                    ) : (
+                      <Bell className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
                     <span>{t.home.heroCtaSecondary}</span>
                   </Link>
                 </div>
@@ -276,74 +268,91 @@ export function HomeContent({
         </div>
       </section>
 
-      {/* 4. Official Consumer Portal & Quick-Access Strip (2-col grid on mobile, flex strip on tablet/desktop) */}
-      <section
-        id="quick-services"
-        className="border-b border-[#EEF2EE] bg-white py-4 sm:py-6"
-      >
-        <div className="grid w-full grid-cols-2 gap-2.5 px-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-8 lg:px-12 xl:px-16">
-          <a
-            href={settings.official_bill_payment_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[46px] items-center justify-between gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#176B45] hover:text-[#176B45] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
-          >
-            <span className="flex items-center gap-1.5 min-w-0">
-              <CreditCard className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
-              <span className="truncate">{t.home.services.billPay}</span>
-            </span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
-          </a>
-          <a
-            href={settings.official_consumer_portal_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[46px] items-center justify-between gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#164B70] hover:text-[#164B70] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
-          >
-            <span className="flex items-center gap-1.5 min-w-0">
-              <PlusCircle className="h-4 w-4 shrink-0 text-[#164B70]" aria-hidden="true" />
-              <span className="truncate">{t.home.services.newConnection}</span>
-            </span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
-          </a>
-          <a
-            href={settings.official_complaint_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[46px] items-center justify-between gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#B54708] hover:text-[#B54708] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
-          >
-            <span className="flex items-center gap-1.5 min-w-0">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-[#B54708]" aria-hidden="true" />
-              <span className="truncate">{t.home.services.complaint}</span>
-            </span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
-          </a>
-          <Link
-            href="/about"
-            className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#176B45] hover:text-[#176B45] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
-          >
-            <Building2 className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
-            <span className="truncate">{t.nav.about}</span>
-          </Link>
-          <Link
-            href="/gallery"
-            className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#164B70] hover:text-[#164B70] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
-          >
-            <ImageIcon className="h-4 w-4 shrink-0 text-[#164B70]" aria-hidden="true" />
-            <span className="truncate">{t.nav.gallery}</span>
-          </Link>
-          <Link
-            href="/history"
-            className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:border-[#176B45] hover:text-[#176B45] sm:min-h-[44px] sm:rounded-full sm:px-4 sm:text-sm"
-          >
-            <History className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
-            <span className="truncate">{t.nav.history}</span>
-          </Link>
-        </div>
-      </section>
+      {/* 4. Official Consumer Portal & Quick-Access Strip (Exact Reference Replication) */}
+      <div className="kseb-services-strip">
+        <section
+          id="quick-services"
+          className="py-6 sm:py-9"
+        >
+          <div className="grid w-full grid-cols-2 gap-2.5 px-4 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-4 sm:px-8 lg:gap-5 lg:px-12 xl:px-16">
+            <a
+              href={settings.official_bill_payment_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kseb-service-pill inline-flex min-h-[48px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <CreditCard className="h-4 w-4 shrink-0 text-[#E8B84A]" aria-hidden="true" />
+                <span className="truncate">{t.home.services.billPay}</span>
+              </span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-white/80" aria-hidden="true" />
+            </a>
+            <a
+              href={settings.official_consumer_portal_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kseb-service-pill inline-flex min-h-[48px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <PlusCircle className="h-4 w-4 shrink-0 text-[#97DCB8]" aria-hidden="true" />
+                <span className="truncate">{t.home.services.newConnection}</span>
+              </span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-white/80" aria-hidden="true" />
+            </a>
+            <a
+              href={settings.official_complaint_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kseb-service-pill inline-flex min-h-[48px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-[#E8B84A]" aria-hidden="true" />
+                <span className="truncate">{t.home.services.complaint}</span>
+              </span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-white/80" aria-hidden="true" />
+            </a>
+            <Link
+              href="/about"
+              className="kseb-service-pill inline-flex min-h-[48px] items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
+            >
+              <Building2 className="h-4 w-4 shrink-0 text-[#97DCB8]" aria-hidden="true" />
+              <span className="truncate">{t.nav.about}</span>
+            </Link>
+            <Link
+              href="/gallery"
+              className="kseb-service-pill inline-flex min-h-[48px] items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
+            >
+              <ImageIcon className="h-4 w-4 shrink-0 text-[#97DCB8]" aria-hidden="true" />
+              <span className="truncate">{t.nav.gallery}</span>
+            </Link>
+            <Link
+              href="/history"
+              className="kseb-service-pill inline-flex min-h-[48px] items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
+            >
+              <History className="h-4 w-4 shrink-0 text-[#97DCB8]" aria-hidden="true" />
+              <span className="truncate">{t.nav.history}</span>
+            </Link>
+          </div>
+        </section>
 
-      {/* 4B. Bento Consumer Hub */}
-      <section className="w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
+        {/* Exact S-Curve Border Transition (Left curves down-in, Right curves up-out) */}
+        <div className="w-full overflow-hidden leading-none" aria-hidden="true">
+          <svg
+            viewBox="0 0 1440 56"
+            preserveAspectRatio="none"
+            className="block h-10 w-full sm:h-14"
+          >
+            <path
+              d="M 0 56 C 0 32, 32 28, 96 28 L 1344 28 C 1408 28, 1440 24, 1440 0 L 1440 56 Z"
+              fill="#F7F9F7"
+            />
+          </svg>
+        </div>
+
+        {/* Light Surface Section Below */}
+        <div className="kseb-subtle-gradient">
+          {/* 4B. Bento Consumer Hub */}
+          <section className="w-full px-4 py-10 sm:px-8 sm:py-14 lg:px-12 xl:px-16">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-8 lg:col-span-5">
             <div className="space-y-5">
@@ -409,11 +418,34 @@ export function HomeContent({
 
           <div className="space-y-4 lg:col-span-7">
             <div
-              className="kseb-featured-gradient relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-3xl p-6 text-white sm:min-h-[250px] sm:p-8"
+              className={`relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-3xl p-6 text-white sm:min-h-[250px] sm:p-8 ${
+                urgentAnnouncement?.is_urgent ? "" : "kseb-featured-gradient"
+              }`}
+              style={
+                urgentAnnouncement?.is_urgent
+                  ? {
+                      background:
+                        "linear-gradient(135deg, #6E1414 0%, #991B1B 55%, #B42318 100%)",
+                    }
+                  : undefined
+              }
             >
               <div className="space-y-2">
-                <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white">
-                  {t.home.latestNewsTitle}
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                    urgentAnnouncement?.is_urgent
+                      ? "bg-[#FEF3F2] text-[#991B1B]"
+                      : "bg-white/20 text-white"
+                  }`}
+                >
+                  {urgentAnnouncement?.is_urgent && (
+                    <span className="h-2 w-2 rounded-full bg-[#B42318] animate-pulse" aria-hidden="true" />
+                  )}
+                  <span>
+                    {urgentAnnouncement?.is_urgent
+                      ? t.home.urgentBadge
+                      : t.home.latestNewsTitle}
+                  </span>
                 </span>
                 <h3 className="max-w-xl text-2xl font-bold tracking-[-0.02em] leading-snug text-white sm:text-3xl">
                   {urgentAnnouncement
@@ -503,21 +535,21 @@ export function HomeContent({
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative overflow-hidden rounded-3xl bg-[var(--kseb-sage)] p-6 sm:p-8">
+            <div className="kseb-secondary-gradient relative overflow-hidden rounded-3xl border border-white/15 p-6 text-white shadow-sm sm:p-8">
               <div className="grid gap-4 sm:grid-cols-2 items-center">
                 <div className="space-y-3">
-                  <Badge variant="default" className="bg-[var(--kseb-surface)] text-[var(--kseb-primary)]">
+                  <Badge variant="highlight" className="bg-[#E8B84A] text-[#17231D]">
                     {settings.office_code}
                   </Badge>
-                  <p className="text-lg font-bold text-[var(--kseb-text)]">
+                  <p className="text-lg font-bold text-white">
                     {lang === "ml"
                       ? "24x7 അടിയന്തര സഹായം"
                       : "24x7 Emergency Support"}
                   </p>
-                  <p className="text-2xl font-extrabold text-[var(--kseb-secondary)]">
+                  <p className="text-2xl font-extrabold text-[#E8B84A]">
                     {settings.phone_emergency}
                   </p>
-                  <p className="text-xs text-[var(--kseb-muted)]">
+                  <p className="text-xs text-white/85">
                     {pickLocalized(
                       settings as unknown as Record<string, unknown>,
                       "working_hours",
@@ -568,21 +600,23 @@ export function HomeContent({
           </div>
         </div>
       </section>
+        </div>
+      </div>
 
-      {/* 6. Current Schemes & Offers — 3-Card Editorial Grid */}
-      <section className="w-full bg-[var(--kseb-surface)] px-4 py-10 sm:px-8 sm:py-14 lg:px-12 xl:px-16">
+      {/* 6. Current Schemes & Offers — Deep Forest Gradient + Translucent Glass Cards */}
+      <section className="kseb-primary-gradient w-full px-4 py-12 text-white sm:px-8 sm:py-16 lg:px-12 xl:px-16">
         <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#E8B84A]">
               {t.nav.offers}
             </span>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#17231D] sm:text-3xl">
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {t.home.currentOffersTitle}
             </h2>
           </div>
           <Link
             href="/offers"
-            className="inline-flex min-h-[40px] items-center gap-2 self-start rounded-full bg-[#DCE6D3] px-5 py-2 text-sm font-semibold text-[#17231D] hover:bg-[#C8D7BC]"
+            className="inline-flex min-h-[40px] items-center gap-2 self-start rounded-full bg-[var(--kseb-sage)] px-5 py-2 text-sm font-semibold text-[var(--kseb-text)] transition-colors hover:bg-white"
           >
             <span>{t.home.viewAllOffers}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -593,25 +627,25 @@ export function HomeContent({
           {offers.slice(0, 3).map((offer) => (
             <div
               key={offer.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--kseb-border)] bg-[var(--kseb-bg)] p-6 transition-all hover:border-[var(--kseb-primary)] hover:bg-[var(--kseb-surface)] hover:shadow-sm"
+              className="kseb-glass-surface flex flex-col justify-between rounded-2xl p-6 transition-colors hover:bg-white/15"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DCE6D3] text-[#176B45]">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8B84A]/20 text-[#E8B84A]">
                     <Sparkles className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="text-xs font-medium text-[#64736A]">
+                  <span className="text-xs font-medium text-white/80">
                     {formatDate(offer.expiry_date, lang)}
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-[#17231D]">
+                <h3 className="text-lg font-bold text-white">
                   {pickLocalized(
                     offer as unknown as Record<string, unknown>,
                     "title",
                     lang
                   )}
                 </h3>
-                <p className="text-sm text-[#526259] line-clamp-3">
+                <p className="text-sm text-white/85 line-clamp-3">
                   {pickLocalized(
                     offer as unknown as Record<string, unknown>,
                     "description",
@@ -622,9 +656,9 @@ export function HomeContent({
               <div className="pt-5">
                 <Link
                   href="/offers"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#17231D] hover:text-[#176B45]"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#DCE6D3] hover:text-white"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#17231D] text-white">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E8B84A] text-[#17231D]">
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span>{t.common.readMore}</span>
@@ -704,14 +738,14 @@ export function HomeContent({
         </div>
       </section>
 
-      {/* 8. Photo & Video Gallery Showcase */}
-      <section className="border-y border-[#EEF2EE] bg-[#F7F9F7] py-12 sm:py-16">
+      {/* 8. Photo & Video Gallery Showcase — Deep Teal-Forest Gradient */}
+      <section className="kseb-secondary-gradient border-y border-white/15 py-12 text-white sm:py-16">
         <div className="w-full space-y-8 px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="text-center space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#E8B84A]">
               {t.nav.gallery}
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-[#17231D] sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {t.home.photoPreviewTitle} & {t.home.videoPreviewTitle}
             </h2>
           </div>
@@ -721,9 +755,9 @@ export function HomeContent({
               <Link
                 key={photo.id}
                 href="/gallery"
-                className="group space-y-3"
+                className="group space-y-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-xs transition-colors hover:bg-white/15"
               >
-                <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#D7E0D9] bg-white">
+                <div className="aspect-[4/3] overflow-hidden rounded-xl bg-black/20">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photo.thumbnail_url}
@@ -736,15 +770,15 @@ export function HomeContent({
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div>
-                  <p className="text-xs font-medium text-[#64736A]">
+                <div className="px-1 pb-1">
+                  <p className="text-xs font-medium text-[#E8B84A]">
                     {pickLocalized(
                       photo as unknown as Record<string, unknown>,
                       "category",
                       lang
                     )}
                   </p>
-                  <h3 className="text-base font-bold text-[#17231D] group-hover:text-[#176B45]">
+                  <h3 className="text-base font-bold text-white">
                     {pickLocalized(
                       photo as unknown as Record<string, unknown>,
                       "title",
@@ -873,7 +907,7 @@ export function HomeContent({
       </section>
 
       {/* 10. Latest Announcements & Updates */}
-      <section className="border-t border-[#EEF2EE] bg-white py-12 sm:py-14">
+      <section className="kseb-subtle-gradient border-t border-[var(--kseb-border)] py-12 sm:py-14">
         <div className="w-full space-y-8 px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="text-center space-y-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
@@ -889,7 +923,7 @@ export function HomeContent({
               <Link
                 key={item.id}
                 href="/news"
-                className="flex flex-col justify-between rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] p-5 transition-colors hover:border-[#176B45] hover:bg-white"
+                className="flex flex-col justify-between rounded-2xl border border-[var(--kseb-border)] bg-[var(--kseb-surface)] p-5 shadow-xs transition-colors hover:border-[var(--kseb-primary)]"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
@@ -922,17 +956,17 @@ export function HomeContent({
             ))}
           </div>
 
-          {/* 11. Office History & 12. Contact Summary Row */}
+          {/* 11. Office History (Deep Forest Card) & 12. Contact Summary (Light Surface Card) */}
           <div className="grid gap-6 pt-4 lg:grid-cols-12">
-            <div className="rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] p-6 lg:col-span-7 space-y-4">
+            <div className="kseb-primary-gradient rounded-2xl border border-white/15 p-6 text-white lg:col-span-7 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-lg font-bold text-[#17231D]">
-                  <History className="h-5 w-5 text-[#176B45]" aria-hidden="true" />
+                <h3 className="flex items-center gap-2 text-lg font-bold text-white">
+                  <History className="h-5 w-5 text-[#E8B84A]" aria-hidden="true" />
                   <span>{t.home.historyPreviewTitle}</span>
                 </h3>
                 <Link
                   href="/history"
-                  className="text-xs font-semibold text-[#176B45] hover:underline"
+                  className="text-xs font-semibold text-[#DCE6D3] hover:text-white hover:underline"
                 >
                   {t.home.viewHistory} →
                 </Link>
@@ -941,20 +975,20 @@ export function HomeContent({
                 {milestones.slice(0, 3).map((m) => (
                   <div
                     key={m.id}
-                    className="flex items-start gap-3 rounded-xl bg-white p-3.5 border border-[#EEF2EE]"
+                    className="kseb-glass-surface flex items-start gap-3 rounded-xl p-3.5"
                   >
-                    <span className="shrink-0 rounded-full bg-[#176B45] px-3 py-1 text-xs font-bold text-white">
+                    <span className="shrink-0 rounded-full bg-[#E8B84A] px-3 py-1 text-xs font-bold text-[#17231D]">
                       {m.year}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#17231D]">
+                      <p className="text-sm font-semibold text-white">
                         {pickLocalized(
                           m as unknown as Record<string, unknown>,
                           "title",
                           lang
                         )}
                       </p>
-                      <p className="text-xs text-[#526259] line-clamp-2">
+                      <p className="text-xs text-white/80 line-clamp-2">
                         {pickLocalized(
                           m as unknown as Record<string, unknown>,
                           "description",
@@ -967,7 +1001,7 @@ export function HomeContent({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#D7E0D9] bg-[#F7F9F7] p-6 lg:col-span-5 space-y-4">
+            <div className="rounded-2xl border border-[var(--kseb-border)] bg-[var(--kseb-surface)] p-6 shadow-xs lg:col-span-5 space-y-4">
               <h3 className="text-lg font-bold text-[#17231D]">
                 {t.home.contactPreviewTitle}
               </h3>

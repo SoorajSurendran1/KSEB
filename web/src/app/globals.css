@@ -45,8 +45,11 @@
 
   /* Editorial Gradients */
   --kseb-gradient-hero: radial-gradient(circle at 82% 72%, #8EA382 0%, #64795A 42%, #4C5E44 78%, #3F4E38 100%);
-  --kseb-gradient-featured: linear-gradient(135deg, #43553D 0%, #5D7254 55%, #7D9172 100%);
-  --kseb-gradient-cta: linear-gradient(120deg, #43553D 0%, #5D7254 55%, #7F9474 100%);
+  --kseb-gradient-primary: linear-gradient(120deg, #102F29 0%, #174B38 45%, #315C42 100%);
+  --kseb-gradient-secondary: linear-gradient(120deg, #173B35 0%, #245747 55%, #647D59 100%);
+  --kseb-gradient-subtle: linear-gradient(180deg, #F7F9F7 0%, #EEF3EC 100%);
+  --kseb-gradient-featured: linear-gradient(120deg, #173B35 0%, #245747 55%, #647D59 100%);
+  --kseb-gradient-cta: linear-gradient(120deg, #102F29 0%, #174B38 45%, #315C42 100%);
 }
 
 @theme inline {
@@ -79,6 +82,47 @@ body {
 /* Editorial Gradient Utilities */
 .kseb-hero-gradient {
   background: var(--kseb-gradient-hero);
+}
+
+.kseb-primary-gradient {
+  background: var(--kseb-gradient-primary);
+}
+
+.kseb-secondary-gradient {
+  background: var(--kseb-gradient-secondary);
+}
+
+.kseb-subtle-gradient {
+  background: var(--kseb-gradient-subtle);
+}
+
+.kseb-glass-surface {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+}
+
+/* Service Navigation Strip & Luminous Forest Pills */
+.kseb-services-strip {
+  background: linear-gradient(180deg, #063023 0%, #093E2D 100%);
+}
+
+.kseb-service-pill {
+  background: linear-gradient(155deg, rgba(28, 118, 79, 0.62) 0%, rgba(4, 52, 35, 0.9) 100%);
+  border: 1px solid rgba(151, 220, 184, 0.32);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(220, 252, 231, 0.28);
+  backdrop-filter: blur(12px);
+}
+
+.kseb-service-pill:hover {
+  background: linear-gradient(155deg, rgba(34, 138, 93, 0.76) 0%, rgba(6, 68, 46, 0.94) 100%);
+  border-color: rgba(167, 243, 208, 0.5);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.38),
+    0 0 14px rgba(34, 138, 93, 0.28),
+    inset 0 1px 0 rgba(220, 252, 231, 0.38);
 }
 
 .kseb-featured-gradient {

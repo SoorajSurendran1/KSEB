@@ -23,10 +23,10 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
   );
 
   return (
-    <div className="bg-[var(--kseb-bg)] pt-8">
-      {/* Pre-Footer Sage-Green CTA Banner */}
+    <div className="kseb-subtle-gradient pt-8">
+      {/* Pre-Footer Forest-Green CTA Banner */}
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="kseb-cta-gradient relative overflow-hidden rounded-t-3xl px-6 py-12 sm:px-12 sm:py-16">
+        <div className="kseb-primary-gradient relative overflow-hidden rounded-t-3xl border border-b-0 border-white/15 px-6 py-12 sm:px-12 sm:py-16">
           <div className="relative z-10 max-w-2xl space-y-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-white/85">
               {settings.office_code} • {t.site.officialPortalBadge}
