@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Send, Trash2 } from "lucide-react";
+import { Plus, Send, Trash2, Upload } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
 import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
@@ -31,6 +31,7 @@ export function HistoryManager({
   const [descEn, setDescEn] = useState("");
   const [achMl, setAchMl] = useState("");
   const [achEn, setAchEn] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
   const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
 
@@ -43,6 +44,7 @@ export function HistoryManager({
     setDescEn("");
     setAchMl("");
     setAchEn("");
+    setPhotoUrl("");
   };
 
   const loadForEdit = (m: HistoryMilestone) => {
@@ -54,7 +56,28 @@ export function HistoryManager({
     setDescEn(m.description_en);
     setAchMl(m.achievement_ml);
     setAchEn(m.achievement_en);
+    setPhotoUrl(m.photo_url || "");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setMsg(null);
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok) {
+        setMsg({ text: json.error || "Photo upload failed", kind: "error" });
+        return;
+      }
+      setPhotoUrl(json.url || "");
+      setMsg({ text: "Milestone photo validated and attached.", kind: "success" });
+    } catch {
+      setMsg({ text: "Network error. Failed to upload milestone photo.", kind: "error" });
+    }
   };
 
   const saveMilestone = async (status: ContentStatus) => {
@@ -76,6 +99,7 @@ export function HistoryManager({
             description_en: descEn,
             achievement_ml: achMl,
             achievement_en: achEn,
+            photo_url: photoUrl || null,
             sort_order: Number(year),
             status,
           },
@@ -147,8 +171,9 @@ export function HistoryManager({
           <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-4">
           <StatusBanner message={msg} />
           <div className="max-w-xs space-y-1.5">
-            <label className="block text-sm font-semibold">Year</label>
+            <label htmlFor="history-year" className="block text-sm font-semibold">Year</label>
             <Input
+              id="history-year"
               type="number"
               min={1900}
               max={2100}
@@ -180,6 +205,23 @@ export function HistoryManager({
             onMlChange={setAchMl}
             onEnChange={setAchEn}
           />
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D7E0D9] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#EEF2EE]">
+              <Upload className="h-4 w-4 text-[#164B70]" aria-hidden="true" />
+              <span>Attach Milestone Photo (Optional)</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                className="sr-only"
+                onChange={handlePhotoUpload}
+              />
+            </label>
+            {photoUrl && (
+              <span className="text-sm font-medium text-[#176B45]">
+                Photo attached
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap gap-3">
             <Button type="button" variant="outline" disabled={saving} onClick={() => saveMilestone("draft")}>
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -231,6 +273,7 @@ export function HistoryManager({
                     type="button"
                     size="sm"
                     variant="destructive"
+                    aria-label={`Delete milestone ${m.title_en}`}
                     onClick={() => handleDelete(m.id)}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />

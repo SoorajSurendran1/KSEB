@@ -517,3 +517,90 @@ test("Pass 12 fixes: safeAssetUrl XSS guard, pages updated_by actor, Mission/Vis
   assert.equal(offersBrowser.includes("isSafeAssetUrl(offer.document_url)"), true);
 });
 
+test("Pass 13 fixes: revalidatePortalPaths, Directus deleted/expires filters, Offers PDF upload, and localized error/404", () => {
+  const client = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "cms", "client.ts"),
+    "utf8"
+  );
+  const contentRoute = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "content", "route.ts"),
+    "utf8"
+  );
+  const approvalsRoute = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "approvals", "route.ts"),
+    "utf8"
+  );
+  const offersMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "offers-manager.tsx"),
+    "utf8"
+  );
+  const notFound = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "not-found.tsx"),
+    "utf8"
+  );
+  const errorPage = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "error.tsx"),
+    "utf8"
+  );
+
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), "src", "lib", "cms", "revalidate.ts")),
+    true
+  );
+  assert.equal(contentRoute.includes("revalidatePortalPaths("), true);
+  assert.equal(approvalsRoute.includes("revalidatePortalPaths("), true);
+  assert.equal(client.includes("filter[deleted_at][_null]=true"), true);
+  assert.equal(client.includes("a.expires_at > now"), true);
+  assert.equal(offersMgr.includes("Attach Guidelines PDF"), true);
+  assert.equal(offersMgr.includes("getDefaultDates()"), true);
+  assert.equal(notFound.includes("getServerLanguage"), true);
+  assert.equal(errorPage.includes("lang={isMl ? \"ml\" : \"en\"}"), true);
+});
+
+test("Pass 14 fixes: approval deduplication/direct lookup, limits, photo/expiry fields, Media delete RBAC, and Trash aria-labels", () => {
+  const client = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "cms", "client.ts"),
+    "utf8"
+  );
+  const schemas = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "validation", "schemas.ts"),
+    "utf8"
+  );
+  const historyMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "history-manager.tsx"),
+    "utf8"
+  );
+  const staffMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "staff-manager.tsx"),
+    "utf8"
+  );
+  const annMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "announcements-manager.tsx"),
+    "utf8"
+  );
+  const offersMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "offers-manager.tsx"),
+    "utf8"
+  );
+  const mediaMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "media-manager.tsx"),
+    "utf8"
+  );
+
+  assert.equal(client.includes("existingPending"), true);
+  assert.equal(client.includes("/items/approval_requests/${encodeURIComponent(params.approval_id)}"), true);
+  assert.equal(client.includes("limit=500"), true);
+  assert.equal(schemas.includes("photo_url: safeAssetUrl"), true);
+  assert.equal(historyMgr.includes("Attach Milestone Photo"), true);
+  assert.equal(staffMgr.includes("Upload Staff Photo"), true);
+  assert.equal(staffMgr.includes("Transfer / Retirement Note"), true);
+  assert.equal(annMgr.includes('id="ann-expires"'), true);
+  assert.equal(mediaMgr.includes('const canDelete = canPublish || userRole === "MEDIA_MANAGER"'), true);
+  assert.equal(annMgr.includes("aria-label={`Delete announcement"), true);
+  assert.equal(offersMgr.includes("aria-label={`Delete scheme"), true);
+  assert.equal(historyMgr.includes("aria-label={`Delete milestone"), true);
+  assert.equal(staffMgr.includes("aria-label={`${emp.is_archived ?"), true);
+  assert.equal(mediaMgr.includes("aria-label={`Delete photo"), true);
+  assert.equal(mediaMgr.includes("aria-label={`Delete video"), true);
+});
+

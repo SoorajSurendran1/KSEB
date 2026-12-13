@@ -8,6 +8,7 @@ import {
   recordActivityLog,
   updateOfficeSettings,
 } from "@/lib/cms/client";
+import { revalidatePortalPaths } from "@/lib/cms/revalidate";
 import {
   announcementSchema,
   employeeSchema,
@@ -94,6 +95,7 @@ export async function POST(req: NextRequest) {
       summary: "Updated office settings",
       ip_address: ip,
     });
+    revalidatePortalPaths("office_settings");
     return NextResponse.json({ data: updated });
   }
 
@@ -160,6 +162,7 @@ export async function POST(req: NextRequest) {
     ip_address: ip,
   });
 
+  revalidatePortalPaths(collection);
   return NextResponse.json({ data: saved });
 }
 
@@ -230,5 +233,6 @@ export async function DELETE(req: NextRequest) {
     ip_address: ip,
   });
 
+  revalidatePortalPaths(collection);
   return NextResponse.json({ ok: true });
 }

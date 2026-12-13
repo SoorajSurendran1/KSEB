@@ -41,6 +41,7 @@ export function AnnouncementsManager({
   const [externalUrl, setExternalUrl] = useState("");
   const [isUrgent, setIsUrgent] = useState(false);
   const [scheduledFor, setScheduledFor] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
   const [attachmentUrl, setAttachmentUrl] = useState("");
   const [attachmentName, setAttachmentName] = useState("");
   const [listFilter, setListFilter] = useState("");
@@ -60,6 +61,7 @@ export function AnnouncementsManager({
     setExternalUrl("");
     setIsUrgent(false);
     setScheduledFor("");
+    setExpiresAt("");
     setAttachmentUrl("");
     setAttachmentName("");
   };
@@ -77,6 +79,7 @@ export function AnnouncementsManager({
     setExternalUrl(item.external_url || "");
     setIsUrgent(item.is_urgent);
     setScheduledFor(toLocalDateTimeInput(item.scheduled_for));
+    setExpiresAt(toLocalDateTimeInput(item.expires_at));
     setAttachmentUrl(item.attachment_url || "");
     setAttachmentName(item.attachment_name || "");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -130,6 +133,7 @@ export function AnnouncementsManager({
             external_url: externalUrl.trim() || null,
             is_urgent: isUrgent,
             scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null,
+            expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
             attachment_url: attachmentUrl || null,
             attachment_name: attachmentName || null,
             status: targetStatus,
@@ -272,21 +276,35 @@ export function AnnouncementsManager({
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold">
+              <label htmlFor="ann-scheduled" className="block text-sm font-semibold">
                 Schedule Publish (Optional)
               </label>
               <Input
+                id="ann-scheduled"
                 type="datetime-local"
                 value={scheduledFor}
                 onChange={(e) => setScheduledFor(e.target.value)}
               />
             </div>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-sm font-semibold">
+            <div className="space-y-1.5">
+              <label htmlFor="ann-expires" className="block text-sm font-semibold">
+                Expires At (Optional)
+              </label>
+              <Input
+                id="ann-expires"
+                type="datetime-local"
+                value={expiresAt}
+                onChange={(e) => setExpiresAt(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="ann-external-url" className="block text-sm font-semibold">
                 Official KSEB Portal URL (Optional)
               </label>
               <Input
+                id="ann-external-url"
                 type="url"
                 value={externalUrl}
                 onChange={(e) => setExternalUrl(e.target.value)}
@@ -419,6 +437,7 @@ export function AnnouncementsManager({
                     type="button"
                     size="sm"
                     variant="destructive"
+                    aria-label={`Delete announcement ${item.title_en}`}
                     onClick={() => handleDelete(item.id)}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />

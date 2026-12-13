@@ -29,6 +29,7 @@ export function PhotoGalleryManager({
 }) {
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
+  const canDelete = canPublish || userRole === "MEDIA_MANAGER";
   const formRef = useRef<HTMLFormElement | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -199,8 +200,9 @@ export function PhotoGalleryManager({
           <StatusBanner message={msg} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold">Category</label>
+              <label htmlFor="photo-category" className="block text-sm font-semibold">Category</label>
               <select
+                id="photo-category"
                 aria-label="Media Category"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
@@ -288,14 +290,17 @@ export function PhotoGalleryManager({
                     >
                       Edit
                     </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleDelete(p.id)}
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </Button>
+                    {canDelete && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        aria-label={`Delete photo ${p.title_en}`}
+                        onClick={() => handleDelete(p.id)}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    )}
                   </div>
                 </div>
                 <p className="font-semibold text-[#17231D]">{p.title_en}</p>
@@ -319,6 +324,7 @@ export function VideoGalleryManager({
 }) {
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
+  const canDelete = canPublish || userRole === "MEDIA_MANAGER";
   const formRef = useRef<HTMLFormElement | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -466,8 +472,9 @@ export function VideoGalleryManager({
           <StatusBanner message={msg} />
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold">Category</label>
+              <label htmlFor="video-category" className="block text-sm font-semibold">Category</label>
               <select
+                id="video-category"
                 aria-label="Media Category"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
@@ -481,8 +488,9 @@ export function VideoGalleryManager({
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold">Embed Video URL</label>
+              <label htmlFor="video-embed-url" className="block text-sm font-semibold">Embed Video URL</label>
               <Input
+                id="video-embed-url"
                 type="url"
                 value={videoUrl}
                 onChange={(e) => setVideoUrl(e.target.value)}
@@ -490,8 +498,9 @@ export function VideoGalleryManager({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold">Duration</label>
+              <label htmlFor="video-duration" className="block text-sm font-semibold">Duration</label>
               <Input
+                id="video-duration"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
               />
@@ -556,14 +565,17 @@ export function VideoGalleryManager({
                   >
                     Edit
                   </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => handleDelete(v.id)}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </Button>
+                  {canDelete && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      aria-label={`Delete video ${v.title_en}`}
+                      onClick={() => handleDelete(v.id)}
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>

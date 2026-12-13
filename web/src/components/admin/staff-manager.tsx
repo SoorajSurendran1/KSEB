@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, Plus, Send, Trash2 } from "lucide-react";
+import { Archive, Plus, Send, Trash2, Upload } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
 import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
@@ -42,6 +42,9 @@ export function StaffManager({
   const [respEn, setRespEn] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [transferNoteMl, setTransferNoteMl] = useState("");
+  const [transferNoteEn, setTransferNoteEn] = useState("");
   const [displayOrder, setDisplayOrder] = useState(10);
   const [isArchived, setIsArchived] = useState(false);
   const [listFilter, setListFilter] = useState("");
@@ -58,6 +61,9 @@ export function StaffManager({
     setRespEn("");
     setPhone("");
     setEmail("");
+    setPhotoUrl("");
+    setTransferNoteMl("");
+    setTransferNoteEn("");
     setDisplayOrder(10);
     setIsArchived(false);
   };
@@ -72,9 +78,32 @@ export function StaffManager({
     setRespEn(emp.responsibilities_en);
     setPhone(emp.official_phone || "");
     setEmail(emp.official_email || "");
+    setPhotoUrl(emp.photo_url || "");
+    setTransferNoteMl(emp.transfer_note_ml || "");
+    setTransferNoteEn(emp.transfer_note_en || "");
     setDisplayOrder(emp.display_order);
     setIsArchived(emp.is_archived);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setMsg(null);
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok) {
+        setMsg({ text: json.error || "Photo upload failed", kind: "error" });
+        return;
+      }
+      setPhotoUrl(json.url || "");
+      setMsg({ text: "Staff photo validated and attached.", kind: "success" });
+    } catch {
+      setMsg({ text: "Network error. Failed to upload staff photo.", kind: "error" });
+    }
   };
 
   const saveEmployee = async (status: ContentStatus) => {
@@ -110,10 +139,13 @@ export function StaffManager({
             department_en: dep.name_en,
             responsibilities_ml: respMl,
             responsibilities_en: respEn,
+            photo_url: photoUrl || null,
             official_phone: phone || null,
             official_email: email || null,
             display_order: Number(displayOrder) || 10,
             is_archived: isArchived,
+            transfer_note_ml: transferNoteMl || null,
+            transfer_note_en: transferNoteEn || null,
             status,
           },
         }),
@@ -237,8 +269,9 @@ export function StaffManager({
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold">Display Order</label>
+              <label htmlFor="staff-display-order" className="block text-sm font-semibold">Display Order</label>
               <Input
+                id="staff-display-order"
                 type="number"
                 min={1}
                 value={displayOrder}
@@ -259,12 +292,12 @@ export function StaffManager({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold">Official Phone</label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <label htmlFor="staff-phone" className="block text-sm font-semibold">Official Phone</label>
+              <Input id="staff-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold">Official Email</label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <label htmlFor="staff-email" className="block text-sm font-semibold">Official Email</label>
+              <Input id="staff-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="flex items-end pb-2">
               <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-semibold">
@@ -278,6 +311,34 @@ export function StaffManager({
               </label>
             </div>
           </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D7E0D9] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#EEF2EE]">
+              <Upload className="h-4 w-4 text-[#164B70]" aria-hidden="true" />
+              <span>Upload Staff Photo (Optional)</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                className="sr-only"
+                onChange={handlePhotoUpload}
+              />
+            </label>
+            {photoUrl && (
+              <span className="text-sm font-medium text-[#176B45]">
+                Profile photo attached
+              </span>
+            )}
+          </div>
+
+          {isArchived && (
+            <BilingualField
+              label="Transfer / Retirement Note"
+              mlValue={transferNoteMl}
+              enValue={transferNoteEn}
+              onMlChange={setTransferNoteMl}
+              onEnChange={setTransferNoteEn}
+            />
+          )}
 
           <div className="flex flex-wrap gap-3">
             <Button type="button" variant="outline" disabled={saving} onClick={() => saveEmployee("draft")}>
@@ -346,8 +407,14 @@ export function StaffManager({
                   Edit
                 </Button>
                 {canPublish && (
-                  <Button type="button" size="sm" variant="destructive" onClick={() => handleDelete(emp.id)}>
-                    {emp.is_archived ? <Trash2 className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    aria-label={`${emp.is_archived ? "Delete" : "Remove"} staff member ${emp.name_en}`}
+                    onClick={() => handleDelete(emp.id)}
+                  >
+                    {emp.is_archived ? <Trash2 className="h-4 w-4" aria-hidden="true" /> : <Archive className="h-4 w-4" aria-hidden="true" />}
                   </Button>
                 )}
               </div>

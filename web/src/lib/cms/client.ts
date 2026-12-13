@@ -174,7 +174,8 @@ export async function getPublishedAnnouncements(): Promise<Announcement[]> {
       .announcements.filter(
         (a) =>
           a.status === "published" &&
-          (!a.scheduled_for || a.scheduled_for <= now)
+          (!a.scheduled_for || a.scheduled_for <= now) &&
+          (!a.expires_at || a.expires_at > now)
       )
       .sort((a, b) =>
         (b.published_at ?? b.updated_at).localeCompare(
@@ -183,10 +184,14 @@ export async function getPublishedAnnouncements(): Promise<Announcement[]> {
       );
   }
   const items = await directusRequest<Announcement[]>(
-    `/items/announcements?filter[status][_eq]=published&sort=-published_at`,
+    `/items/announcements?filter[status][_eq]=published&filter[deleted_at][_null]=true&sort=-published_at&limit=500`,
     { revalidate: 60 }
   );
-  return items.filter((a) => !a.scheduled_for || a.scheduled_for <= now);
+  return items.filter(
+    (a) =>
+      (!a.scheduled_for || a.scheduled_for <= now) &&
+      (!a.expires_at || a.expires_at > now)
+  );
 }
 
 export async function getPublishedOffers(): Promise<Offer[]> {
@@ -197,7 +202,7 @@ export async function getPublishedOffers(): Promise<Offer[]> {
       .sort((a, b) => b.start_date.localeCompare(a.start_date));
   }
   return directusRequest<Offer[]>(
-    `/items/offers?filter[status][_in]=published,archived&sort=-start_date`,
+    `/items/offers?filter[status][_in]=published,archived&filter[deleted_at][_null]=true&sort=-start_date&limit=500`,
     { revalidate: 60 }
   );
 }
@@ -214,7 +219,7 @@ export async function getPublishedEmployees(): Promise<Employee[]> {
       );
   }
   return directusRequest<Employee[]>(
-    `/items/employees?filter[status][_eq]=published&filter[is_archived][_eq]=false&sort=hierarchy_level,display_order`,
+    `/items/employees?filter[status][_eq]=published&filter[is_archived][_eq]=false&filter[deleted_at][_null]=true&sort=hierarchy_level,display_order&limit=500`,
     { revalidate: 120 }
   );
 }
@@ -227,7 +232,7 @@ export async function getGalleryCategories(): Promise<GalleryCategory[]> {
     );
   }
   return directusRequest<GalleryCategory[]>(
-    `/items/gallery_categories?sort=sort_order`,
+    `/items/gallery_categories?sort=sort_order&limit=200`,
     { revalidate: 300 }
   );
 }
@@ -240,7 +245,7 @@ export async function getPublishedMediaAssets(): Promise<MediaAsset[]> {
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
   return directusRequest<MediaAsset[]>(
-    `/items/media_assets?filter[status][_eq]=published&filter[deleted_at][_null]=true&sort=-created_at`,
+    `/items/media_assets?filter[status][_eq]=published&filter[deleted_at][_null]=true&sort=-created_at&limit=500`,
     { revalidate: 120 }
   );
 }
@@ -253,7 +258,7 @@ export async function getPublishedVideos(): Promise<VideoItem[]> {
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
   return directusRequest<VideoItem[]>(
-    `/items/videos?filter[status][_eq]=published&filter[deleted_at][_null]=true&sort=-created_at`,
+    `/items/videos?filter[status][_eq]=published&filter[deleted_at][_null]=true&sort=-created_at&limit=500`,
     { revalidate: 120 }
   );
 }
@@ -266,7 +271,7 @@ export async function getPublishedHistory(): Promise<HistoryMilestone[]> {
       .sort((a, b) => a.year - b.year || a.sort_order - b.sort_order);
   }
   return directusRequest<HistoryMilestone[]>(
-    `/items/history_milestones?filter[status][_eq]=published&sort=year,sort_order`,
+    `/items/history_milestones?filter[status][_eq]=published&sort=year,sort_order&limit=500`,
     { revalidate: 300 }
   );
 }
@@ -276,7 +281,7 @@ export async function getFaqs(): Promise<FaqItem[]> {
   if (cfg.useDevFallback) {
     return [...getDevStore().faqs].sort((a, b) => a.sort_order - b.sort_order);
   }
-  return directusRequest<FaqItem[]>(`/items/faqs?sort=sort_order`, {
+  return directusRequest<FaqItem[]>(`/items/faqs?sort=sort_order&limit=200`, {
     revalidate: 300,
   });
 }
@@ -304,12 +309,12 @@ export async function getAdminDashboardStats(): Promise<DashboardStats> {
   }
   const [announcements, offers, employees, media, videos, approvals] =
     await Promise.all([
-      directusRequest<Announcement[]>("/items/announcements"),
-      directusRequest<Offer[]>("/items/offers"),
-      directusRequest<Employee[]>("/items/employees?filter[is_archived][_eq]=false"),
-      directusRequest<MediaAsset[]>("/items/media_assets?filter[deleted_at][_null]=true"),
-      directusRequest<VideoItem[]>("/items/videos?filter[deleted_at][_null]=true"),
-      directusRequest<ApprovalRequest[]>("/items/approval_requests?filter[status][_eq]=pending"),
+      directusRequest<Announcement[]>("/items/announcements?filter[deleted_at][_null]=true&limit=500"),
+      directusRequest<Offer[]>("/items/offers?filter[deleted_at][_null]=true&limit=500"),
+      directusRequest<Employee[]>("/items/employees?filter[is_archived][_eq]=false&filter[deleted_at][_null]=true&limit=500"),
+      directusRequest<MediaAsset[]>("/items/media_assets?filter[deleted_at][_null]=true&limit=500"),
+      directusRequest<VideoItem[]>("/items/videos?filter[deleted_at][_null]=true&limit=500"),
+      directusRequest<ApprovalRequest[]>("/items/approval_requests?filter[status][_eq]=pending&limit=500"),
     ]);
   return {
     totalAnnouncements: announcements.length,
@@ -330,7 +335,7 @@ export async function getPendingApprovalsCountForRole(
   const requests = cfg.useDevFallback
     ? getDevStore().approvalRequests.filter((r) => r.status === "pending")
     : await directusRequest<ApprovalRequest[]>(
-        "/items/approval_requests?filter[status][_eq]=pending"
+        "/items/approval_requests?filter[status][_eq]=pending&limit=500"
       );
 
   if (role === "MEDIA_MANAGER") {
@@ -348,7 +353,9 @@ export async function getAllAnnouncementsAdmin(): Promise<Announcement[]> {
       b.updated_at.localeCompare(a.updated_at)
     );
   }
-  return directusRequest<Announcement[]>("/items/announcements?sort=-updated_at");
+  return directusRequest<Announcement[]>(
+    "/items/announcements?filter[deleted_at][_null]=true&sort=-updated_at&limit=500"
+  );
 }
 
 export async function getAllOffersAdmin(): Promise<Offer[]> {
@@ -358,7 +365,9 @@ export async function getAllOffersAdmin(): Promise<Offer[]> {
       b.updated_at.localeCompare(a.updated_at)
     );
   }
-  return directusRequest<Offer[]>("/items/offers?sort=-updated_at");
+  return directusRequest<Offer[]>(
+    "/items/offers?filter[deleted_at][_null]=true&sort=-updated_at&limit=500"
+  );
 }
 
 export async function getAllEmployeesAdmin(): Promise<Employee[]> {
@@ -372,7 +381,7 @@ export async function getAllEmployeesAdmin(): Promise<Employee[]> {
     );
   }
   return directusRequest<Employee[]>(
-    "/items/employees?sort=is_archived,hierarchy_level,display_order"
+    "/items/employees?filter[deleted_at][_null]=true&sort=is_archived,hierarchy_level,display_order&limit=500"
   );
 }
 
@@ -391,8 +400,8 @@ export async function getDepartmentsAndDesignations(): Promise<{
     };
   }
   const [departments, designations] = await Promise.all([
-    directusRequest<Department[]>("/items/departments?sort=sort_order"),
-    directusRequest<StaffDesignation[]>("/items/staff_designations?sort=hierarchy_level"),
+    directusRequest<Department[]>("/items/departments?sort=sort_order&limit=200"),
+    directusRequest<StaffDesignation[]>("/items/staff_designations?sort=hierarchy_level&limit=200"),
   ]);
   return { departments, designations };
 }
@@ -404,7 +413,7 @@ export async function getAllMediaAdmin(): Promise<MediaAsset[]> {
       b.created_at.localeCompare(a.created_at)
     );
   }
-  return directusRequest<MediaAsset[]>("/items/media_assets?sort=-created_at");
+  return directusRequest<MediaAsset[]>("/items/media_assets?filter[deleted_at][_null]=true&sort=-created_at&limit=500");
 }
 
 export async function getAllVideosAdmin(): Promise<VideoItem[]> {
@@ -414,7 +423,7 @@ export async function getAllVideosAdmin(): Promise<VideoItem[]> {
       b.created_at.localeCompare(a.created_at)
     );
   }
-  return directusRequest<VideoItem[]>("/items/videos?sort=-created_at");
+  return directusRequest<VideoItem[]>("/items/videos?filter[deleted_at][_null]=true&sort=-created_at&limit=500");
 }
 
 export async function getAllHistoryAdmin(): Promise<HistoryMilestone[]> {
@@ -425,7 +434,7 @@ export async function getAllHistoryAdmin(): Promise<HistoryMilestone[]> {
     );
   }
   return directusRequest<HistoryMilestone[]>(
-    "/items/history_milestones?sort=year,sort_order"
+    "/items/history_milestones?sort=year,sort_order&limit=500"
   );
 }
 
@@ -434,7 +443,7 @@ export async function getAllPagesAdmin(): Promise<PageContent[]> {
   if (cfg.useDevFallback) {
     return [...getDevStore().pages];
   }
-  return directusRequest<PageContent[]>("/items/pages");
+  return directusRequest<PageContent[]>("/items/pages?limit=200");
 }
 
 export async function getAllUsersAdmin(): Promise<AdminUser[]> {
@@ -442,7 +451,7 @@ export async function getAllUsersAdmin(): Promise<AdminUser[]> {
   if (cfg.useDevFallback) {
     return [...getDevStore().users];
   }
-  return directusRequest<AdminUser[]>("/items/portal_users?sort=-created_at");
+  return directusRequest<AdminUser[]>("/items/portal_users?sort=-created_at&limit=500");
 }
 
 export async function getApprovalRequestsAdmin(): Promise<ApprovalRequest[]> {
@@ -453,7 +462,7 @@ export async function getApprovalRequestsAdmin(): Promise<ApprovalRequest[]> {
     );
   }
   return directusRequest<ApprovalRequest[]>(
-    "/items/approval_requests?sort=-created_at"
+    "/items/approval_requests?sort=-created_at&limit=500"
   );
 }
 
@@ -660,6 +669,31 @@ export async function submitForApproval(params: {
     status: "pending_approval" as ContentStatus,
   } as Record<string, unknown> & { id: string });
 
+  const cfg = getCmsConfig();
+  const existingPending = cfg.useDevFallback
+    ? getDevStore().approvalRequests.find(
+        (r) =>
+          r.status === "pending" &&
+          r.entity_type === params.entity_type &&
+          r.entity_id === params.entity_id
+      )
+    : (
+        await directusRequest<ApprovalRequest[]>(
+          `/items/approval_requests?filter[status][_eq]=pending&filter[entity_type][_eq]=${encodeURIComponent(
+            params.entity_type
+          )}&filter[entity_id][_eq]=${encodeURIComponent(params.entity_id)}&limit=1`
+        ).catch(() => [])
+      )[0];
+
+  if (existingPending) {
+    return createOrUpdateEntity<ApprovalRequest>("approval_requests", {
+      id: existingPending.id,
+      entity_title: params.entity_title,
+      requested_by: params.requested_by,
+      requested_by_name: params.requested_by_name,
+    });
+  }
+
   return createOrUpdateEntity<ApprovalRequest>("approval_requests", {
     entity_type: params.entity_type,
     entity_id: params.entity_id,
@@ -681,8 +715,12 @@ export async function reviewApprovalRequest(params: {
   reviewer_name: string;
   review_notes?: string;
 }): Promise<ApprovalRequest | null> {
-  const requests = await getApprovalRequestsAdmin();
-  const req = requests.find((r) => r.id === params.approval_id);
+  const cfg = getCmsConfig();
+  const req = cfg.useDevFallback
+    ? getDevStore().approvalRequests.find((r) => r.id === params.approval_id) ?? null
+    : await directusRequest<ApprovalRequest>(
+        `/items/approval_requests/${encodeURIComponent(params.approval_id)}`
+      ).catch(() => null);
   if (!req) return null;
 
   const updated = await createOrUpdateEntity<ApprovalRequest>(

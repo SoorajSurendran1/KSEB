@@ -7,6 +7,7 @@ import {
   reviewApprovalRequest,
   submitForApproval,
 } from "@/lib/cms/client";
+import { revalidatePortalPaths } from "@/lib/cms/revalidate";
 import type { ApprovalRequest } from "@/types/cms";
 
 export async function POST(req: NextRequest) {
@@ -116,6 +117,7 @@ export async function POST(req: NextRequest) {
       ip_address: ip,
     });
 
+    revalidatePortalPaths(updated.entity_type);
     return NextResponse.json({ data: updated });
   }
 

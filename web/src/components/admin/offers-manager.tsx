@@ -2,8 +2,9 @@
 
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Send, Trash2 } from "lucide-react";
+import { Plus, Send, Trash2, Upload } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
+import { getTodayIST } from "@/lib/utils";
 import { BilingualField } from "@/components/admin/bilingual-field";
 import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { ContentStatus, Offer, UserRole } from "@/types/cms";
+
+function getDefaultDates() {
+  const start = getTodayIST();
+  const base = new Date(`${start}T00:00:00Z`);
+  base.setUTCDate(base.getUTCDate() + 180);
+  const expiry = base.toISOString().slice(0, 10);
+  return { start, expiry };
+}
 
 export function OffersManager({
   initialOffers,
@@ -22,6 +31,7 @@ export function OffersManager({
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
   const formRef = useRef<HTMLFormElement | null>(null);
+  const defaultDates = getDefaultDates();
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [titleMl, setTitleMl] = useState("");
@@ -32,14 +42,17 @@ export function OffersManager({
   const [eligEn, setEligEn] = useState("");
   const [procMl, setProcMl] = useState("");
   const [procEn, setProcEn] = useState("");
-  const [startDate, setStartDate] = useState("2026-12-01");
-  const [expiryDate, setExpiryDate] = useState("2027-06-30");
+  const [startDate, setStartDate] = useState(defaultDates.start);
+  const [expiryDate, setExpiryDate] = useState(defaultDates.expiry);
+  const [documentUrl, setDocumentUrl] = useState("");
+  const [documentName, setDocumentName] = useState("");
   const [externalUrl, setExternalUrl] = useState("");
   const [listFilter, setListFilter] = useState("");
   const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
 
   const reset = () => {
+    const fresh = getDefaultDates();
     setEditingId(null);
     setTitleMl("");
     setTitleEn("");
@@ -49,6 +62,10 @@ export function OffersManager({
     setEligEn("");
     setProcMl("");
     setProcEn("");
+    setStartDate(fresh.start);
+    setExpiryDate(fresh.expiry);
+    setDocumentUrl("");
+    setDocumentName("");
     setExternalUrl("");
   };
 
@@ -64,8 +81,35 @@ export function OffersManager({
     setProcEn(o.procedure_en);
     setStartDate(o.start_date);
     setExpiryDate(o.expiry_date);
+    setDocumentUrl(o.document_url || "");
+    setDocumentName(o.document_name || "");
     setExternalUrl(o.external_url || "");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setMsg(null);
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = (await res.json().catch(() => ({}))) as {
+        url?: string;
+        fileName?: string;
+        error?: string;
+      };
+      if (!res.ok) {
+        setMsg({ text: json.error || "Upload failed", kind: "error" });
+        return;
+      }
+      setDocumentUrl(json.url || "");
+      setDocumentName(json.fileName || file.name);
+      setMsg({ text: "Guidelines PDF validated and attached.", kind: "success" });
+    } catch {
+      setMsg({ text: "Network error. Failed to upload guidelines PDF.", kind: "error" });
+    }
   };
 
   const saveOffer = async (targetStatus: ContentStatus) => {
@@ -94,6 +138,8 @@ export function OffersManager({
             procedure_en: procEn,
             start_date: startDate,
             expiry_date: expiryDate,
+            document_url: documentUrl || null,
+            document_name: documentName || null,
             external_url: externalUrl.trim() || null,
             status: targetStatus,
           },
@@ -210,8 +256,9 @@ export function OffersManager({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-sm font-semibold">Start Date</label>
+              <label htmlFor="offer-start-date" className="block text-sm font-semibold">Start Date</label>
               <Input
+                id="offer-start-date"
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
@@ -219,8 +266,9 @@ export function OffersManager({
               />
             </div>
             <div className="min-w-0 space-y-1.5">
-              <label className="block text-sm font-semibold">Expiry Date</label>
+              <label htmlFor="offer-expiry-date" className="block text-sm font-semibold">Expiry Date</label>
               <Input
+                id="offer-expiry-date"
                 type="date"
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
@@ -230,15 +278,34 @@ export function OffersManager({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold">
+            <label htmlFor="offer-external-url" className="block text-sm font-semibold">
               Official Portal URL (optional)
             </label>
             <Input
+              id="offer-external-url"
               type="url"
               value={externalUrl}
               onChange={(e) => setExternalUrl(e.target.value)}
               placeholder="https://wss.kseb.in"
             />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D7E0D9] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#EEF2EE]">
+              <Upload className="h-4 w-4 text-[#164B70]" aria-hidden="true" />
+              <span>Attach Guidelines PDF</span>
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                className="sr-only"
+                onChange={handleDocumentUpload}
+              />
+            </label>
+            {documentName && (
+              <span className="text-sm font-medium text-[#176B45]">
+                Attached: {documentName}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-3">
@@ -305,7 +372,13 @@ export function OffersManager({
                   Edit
                 </Button>
                 {canPublish && (
-                  <Button type="button" size="sm" variant="destructive" onClick={() => handleDelete(o.id)}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    aria-label={`Delete scheme ${o.title_en}`}
+                    onClick={() => handleDelete(o.id)}
+                  >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 )}

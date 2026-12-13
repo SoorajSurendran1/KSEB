@@ -111,8 +111,9 @@ export function UsersManager({
             <StatusBanner message={msg} />
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <div className="space-y-1">
-                <label className="block text-xs font-semibold">Full Name</label>
+                <label htmlFor="user-name" className="block text-xs font-semibold">Full Name</label>
                 <Input
+                  id="user-name"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -120,8 +121,9 @@ export function UsersManager({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-xs font-semibold">Official Email</label>
+                <label htmlFor="user-email" className="block text-xs font-semibold">Official Email</label>
                 <Input
+                  id="user-email"
                   type="email"
                   required
                   value={email}
@@ -130,10 +132,11 @@ export function UsersManager({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-xs font-semibold">
+                <label htmlFor="user-password" className="block text-xs font-semibold">
                   Initial Password (8+ chars for Directus)
                 </label>
                 <Input
+                  id="user-password"
                   type="password"
                   minLength={8}
                   value={password}
@@ -142,8 +145,9 @@ export function UsersManager({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-xs font-semibold">Role</label>
+                <label htmlFor="user-role" className="block text-xs font-semibold">Role</label>
                 <select
+                  id="user-role"
                   aria-label="New user role"
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}

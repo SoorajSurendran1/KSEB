@@ -99,29 +99,33 @@ export function SettingsManager({
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1">
-              <label className="block text-xs font-semibold">Office Code</label>
+              <label htmlFor="setting-office-code" className="block text-xs font-semibold">Office Code</label>
               <Input
+                id="setting-office-code"
                 value={form.office_code}
                 onChange={(e) => setForm({ ...form, office_code: e.target.value })}
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-xs font-semibold">Primary Phone</label>
+              <label htmlFor="setting-phone-primary" className="block text-xs font-semibold">Primary Phone</label>
               <Input
+                id="setting-phone-primary"
                 value={form.phone_primary}
                 onChange={(e) => setForm({ ...form, phone_primary: e.target.value })}
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-xs font-semibold">Emergency Phone</label>
+              <label htmlFor="setting-phone-emergency" className="block text-xs font-semibold">Emergency Phone</label>
               <Input
+                id="setting-phone-emergency"
                 value={form.phone_emergency}
                 onChange={(e) => setForm({ ...form, phone_emergency: e.target.value })}
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-xs font-semibold">Official Email</label>
+              <label htmlFor="setting-email" className="block text-xs font-semibold">Official Email</label>
               <Input
+                id="setting-email"
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -131,10 +135,11 @@ export function SettingsManager({
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1">
-              <label className="block text-xs font-semibold">
+              <label htmlFor="setting-logo-url" className="block text-xs font-semibold">
                 Official Logo URL (e.g. /images/kseb-official-logo.svg or Directus asset URL)
               </label>
               <Input
+                id="setting-logo-url"
                 value={form.logo_url ?? ""}
                 placeholder="/images/kseb-official-logo.svg"
                 onChange={(e) =>
@@ -143,10 +148,11 @@ export function SettingsManager({
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-xs font-semibold">
+              <label htmlFor="setting-map-url" className="block text-xs font-semibold">
                 Map Embed URL (OpenStreetMap Embed)
               </label>
               <Input
+                id="setting-map-url"
                 type="url"
                 value={form.map_embed_url ?? ""}
                 placeholder="https://www.openstreetmap.org/export/embed.html?..."
@@ -159,8 +165,9 @@ export function SettingsManager({
 
           <div className="grid gap-4 md:grid-cols-3">
             <div className="space-y-1">
-              <label className="block text-xs font-semibold">Official Consumer Portal URL</label>
+              <label htmlFor="setting-consumer-url" className="block text-xs font-semibold">Official Consumer Portal URL</label>
               <Input
+                id="setting-consumer-url"
                 type="url"
                 value={form.official_consumer_portal_url}
                 onChange={(e) =>
@@ -169,8 +176,9 @@ export function SettingsManager({
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-xs font-semibold">Official Bill Payment URL</label>
+              <label htmlFor="setting-bill-url" className="block text-xs font-semibold">Official Bill Payment URL</label>
               <Input
+                id="setting-bill-url"
                 type="url"
                 value={form.official_bill_payment_url}
                 onChange={(e) =>
@@ -179,8 +187,9 @@ export function SettingsManager({
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-xs font-semibold">Official Complaint URL</label>
+              <label htmlFor="setting-complaint-url" className="block text-xs font-semibold">Official Complaint URL</label>
               <Input
+                id="setting-complaint-url"
                 type="url"
                 value={form.official_complaint_url}
                 onChange={(e) =>

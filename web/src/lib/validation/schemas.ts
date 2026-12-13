@@ -83,6 +83,7 @@ export const employeeSchema = z.object({
   department_en: z.string().min(1).max(150),
   responsibilities_ml: z.string().min(2).max(1000),
   responsibilities_en: z.string().min(2).max(1000),
+  photo_url: safeAssetUrl.nullable().optional().or(z.literal("")),
   official_phone: z.string().max(40).nullable().optional(),
   official_email: z.string().email().nullable().optional().or(z.literal("")),
   display_order: z.number().int().min(1).max(999).default(10),
