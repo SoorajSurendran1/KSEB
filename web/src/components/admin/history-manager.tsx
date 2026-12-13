@@ -97,6 +97,8 @@ export function HistoryManager({
       reset();
       setMsg("Milestone saved.");
       router.refresh();
+    } catch {
+      setMsg("Network error. Failed to save milestone.");
     } finally {
       setSaving(false);
     }
@@ -106,11 +108,20 @@ export function HistoryManager({
     if (!window.confirm("Delete this historical milestone? This action is logged.")) {
       return;
     }
-    const res = await fetch(
-      `/api/admin/content?collection=history_milestones&id=${encodeURIComponent(id)}`,
-      { method: "DELETE" }
-    );
-    if (res.ok) router.refresh();
+    try {
+      const res = await fetch(
+        `/api/admin/content?collection=history_milestones&id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        setMsg(json.error || "Delete failed");
+      }
+    } catch {
+      setMsg("Network error. Failed to delete milestone.");
+    }
   };
 
   return (

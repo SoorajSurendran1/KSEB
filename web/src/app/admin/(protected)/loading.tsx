@@ -5,7 +5,7 @@ export default function AdminLoading() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading admin view"
+      aria-label="ലോഡ് ചെയ്യുന്നു... / Loading admin view"
       className="space-y-6"
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -17,7 +17,7 @@ export default function AdminLoading() {
         ))}
       </div>
       <div className="h-64 animate-pulse rounded-2xl border border-[#D7E0D9] bg-white p-6" />
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">ലോഡ് ചെയ്യുന്നു... / Loading...</span>
     </div>
   );
 }

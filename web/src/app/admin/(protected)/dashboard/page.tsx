@@ -33,6 +33,17 @@ export default async function AdminDashboardPage() {
     user?.role === "SUPER_ADMIN" ||
     user?.role === "EDITOR" ||
     user?.role === "APPROVER";
+  const canViewAuditLogs =
+    user?.role === "SUPER_ADMIN" || user?.role === "APPROVER";
+  const scopedApprovals =
+    user?.role === "MEDIA_MANAGER"
+      ? approvals.filter(
+          (a) => a.entity_type === "media_asset" || a.entity_type === "video"
+        )
+      : approvals;
+  const scopedPendingCount = scopedApprovals.filter(
+    (a) => a.status === "pending"
+  ).length;
 
   const widgets = [
     ...(isEditorial
@@ -76,7 +87,7 @@ export default async function AdminDashboardPage() {
     },
     {
       label: "Pending Approvals",
-      value: stats.pendingApprovals,
+      value: scopedPendingCount,
       href: "#approvals",
       icon: CheckCircle2,
       color: "text-[#805B07] bg-[#FDF5DE]",
@@ -116,53 +127,49 @@ export default async function AdminDashboardPage() {
       {/* Approval Queue */}
       {user && (
         <ApprovalQueue
-          requests={
-            user.role === "MEDIA_MANAGER"
-              ? approvals.filter(
-                  (a) => a.entity_type === "media_asset" || a.entity_type === "video"
-                )
-              : approvals
-          }
+          requests={scopedApprovals}
           userRole={user.role}
         />
       )}
 
       {/* Recent Activity */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between">
-            <span>Recently Updated Content & Audit Trail</span>
-            <Link
-              href="/admin/activity-logs"
-              className="text-sm font-semibold text-[#176B45] hover:underline"
-            >
-              View All Logs →
-            </Link>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="divide-y divide-[#EEF2EE]">
-            {logs.slice(0, 8).map((log) => (
-              <div
-                key={log.id}
-                className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
+      {canViewAuditLogs && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <span>Recently Updated Content & Audit Trail</span>
+              <Link
+                href="/admin/activity-logs"
+                className="text-sm font-semibold text-[#176B45] hover:underline"
               >
-                <div>
-                  <p className="text-sm font-semibold text-[#17231D]">
-                    {log.summary}
-                  </p>
-                  <p className="text-xs text-[#526259]">
-                    {log.actor_name} ({log.actor_role}) • {log.action}
-                  </p>
+                View All Logs →
+              </Link>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="divide-y divide-[#EEF2EE]">
+              {logs.slice(0, 8).map((log) => (
+                <div
+                  key={log.id}
+                  className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-[#17231D]">
+                      {log.summary}
+                    </p>
+                    <p className="text-xs text-[#526259]">
+                      {log.actor_name} ({log.actor_role}) • {log.action}
+                    </p>
+                  </div>
+                  <Badge variant="muted" className="self-start sm:self-center">
+                    {formatTimestampIST(log.created_at)}
+                  </Badge>
                 </div>
-                <Badge variant="muted" className="self-start sm:self-center">
-                  {formatTimestampIST(log.created_at)}
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

@@ -206,7 +206,7 @@ export function HomeContent({
                   ))}
                   <Link
                     href="/team"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#17231D] text-[11px] font-bold text-white hover:bg-[#176B45] sm:h-10 sm:w-10 sm:text-xs"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#17231D] text-xs font-bold text-white hover:bg-[#176B45]"
                     aria-label={t.home.viewFullTeam}
                   >
                     +
@@ -638,10 +638,10 @@ export function HomeContent({
                       )}
                     </p>
                   </div>
-                  <div className="pt-5">
+                  <div className="pt-3">
                     <Link
                       href="/offers"
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#DCE6D3] hover:text-white"
+                      className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#DCE6D3] hover:text-white"
                     >
                       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E8B84A] text-[#17231D]">
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -688,12 +688,12 @@ export function HomeContent({
               {highlights.map((item, idx) => {
                 const isOpen = openHighlight === idx;
                 return (
-                  <div key={item.title} className="py-3.5">
+                  <div key={item.title} className="py-2">
                     <button
                       type="button"
                       onClick={() => setOpenHighlight(isOpen ? -1 : idx)}
                       aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between gap-3 text-left font-semibold text-[#17231D] cursor-pointer"
+                      className="flex min-h-[44px] w-full items-center justify-between gap-3 py-1.5 text-left font-semibold text-[#17231D] cursor-pointer"
                     >
                       <span className="text-sm sm:text-base">{item.title}</span>
                       <ChevronDown
@@ -734,7 +734,7 @@ export function HomeContent({
               {t.nav.gallery}
             </span>
             <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              {t.home.photoPreviewTitle} & {t.home.videoPreviewTitle}
+              {t.gallery.title}
             </h2>
           </div>
 
@@ -859,14 +859,27 @@ export function HomeContent({
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {employees.slice(0, 4).map((emp) => (
             <div
               key={emp.id}
               className="rounded-2xl border border-[#EEF2EE] bg-[#F7F9F7] p-4 sm:p-5"
             >
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#176B45] text-base font-bold text-white">
-                {emp.name_en.charAt(0)}
+              <div className="mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[#176B45] text-base font-bold text-white">
+                {emp.photo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={emp.photo_url}
+                    alt={pickLocalized(
+                      emp as unknown as Record<string, unknown>,
+                      "name",
+                      lang
+                    )}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span>{emp.name_en.charAt(0)}</span>
+                )}
               </div>
               <h3 className="text-base font-bold text-[#17231D]">
                 {pickLocalized(
@@ -954,7 +967,7 @@ export function HomeContent({
                 </h3>
                 <Link
                   href="/history"
-                  className="text-xs font-semibold text-[#DCE6D3] hover:text-white hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#DCE6D3] hover:text-white hover:underline lg:min-h-0"
                 >
                   {t.home.viewHistory} →
                 </Link>
@@ -1016,13 +1029,13 @@ export function HomeContent({
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Phone className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
-                  <div className="flex flex-wrap gap-x-2">
+                  <div className="flex flex-wrap items-center gap-x-2">
                     {splitPhoneNumbers(settings.phone_primary).map((num, idx) => (
                       <React.Fragment key={num}>
                         {idx > 0 && <span aria-hidden="true">/</span>}
                         <a
                           href={toTelHref(num)}
-                          className="font-semibold text-[#17231D] hover:underline"
+                          className="inline-flex min-h-[40px] items-center font-semibold text-[#17231D] hover:underline lg:min-h-0"
                         >
                           {num}
                         </a>
@@ -1032,7 +1045,7 @@ export function HomeContent({
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Mail className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
-                  <a href={`mailto:${settings.email}`} className="break-all hover:underline">
+                  <a href={`mailto:${settings.email}`} className="inline-flex min-h-[40px] items-center break-all hover:underline lg:min-h-0">
                     {settings.email}
                   </a>
                 </div>

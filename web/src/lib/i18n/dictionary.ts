@@ -13,6 +13,8 @@ export const dictionary = {
       emergencyLabel: "അടിയന്തര സഹായം",
       menuOpen: "മെനു തുറക്കുക",
       menuClose: "മെനു അടയ്ക്കുക",
+      menuLabel: "മെനു",
+      moreNavLabel: "കൂടുതൽ",
     },
     nav: {
       home: "ഹോം",
@@ -165,6 +167,8 @@ export const dictionary = {
       emergencyLabel: "Emergency Helpline",
       menuOpen: "Open navigation menu",
       menuClose: "Close navigation menu",
+      menuLabel: "Menu",
+      moreNavLabel: "More",
     },
     nav: {
       home: "Home",

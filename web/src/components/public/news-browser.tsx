@@ -250,7 +250,7 @@ export function NewsBrowser({
           <button
             type="button"
             onClick={() => setCategory("all")}
-            className={`inline-flex shrink-0 min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
+            className={`inline-flex shrink-0 min-h-[42px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
               category === "all"
                 ? "bg-[#176B45] text-white shadow-xs"
                 : "bg-[#F7F9F7] text-[#526259] hover:bg-[#DCE6D3] hover:text-[#17231D]"
@@ -275,7 +275,7 @@ export function NewsBrowser({
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`inline-flex shrink-0 min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
+                className={`inline-flex shrink-0 min-h-[42px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
                   selected
                     ? "bg-[#176B45] text-white shadow-xs"
                     : "bg-[#F7F9F7] text-[#526259] hover:bg-[#DCE6D3] hover:text-[#17231D]"
@@ -324,7 +324,7 @@ export function NewsBrowser({
         <div
           className={
             filtered.length === 1
-              ? "grid gap-6"
+              ? "grid max-w-3xl gap-6"
               : "grid gap-6 md:grid-cols-2"
           }
         >

@@ -47,6 +47,8 @@ export function ApprovalQueue({
         return;
       }
       router.refresh();
+    } catch {
+      setError("Network error. Failed to submit approval decision.");
     } finally {
       setBusyId(null);
     }

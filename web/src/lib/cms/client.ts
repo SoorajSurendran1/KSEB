@@ -597,7 +597,14 @@ export async function updateOfficeSettings(
     store.settings = { ...store.settings, ...patch, updated_at: now };
     return store.settings;
   }
-  return directusRequest<OfficeSettings>("/items/office_settings", {
+  const existing = await directusRequest<OfficeSettings | OfficeSettings[]>(
+    "/items/office_settings"
+  );
+  const targetId = Array.isArray(existing) ? existing[0]?.id : existing?.id;
+  const endpoint = Array.isArray(existing) && targetId
+    ? `/items/office_settings/${targetId}`
+    : "/items/office_settings";
+  return directusRequest<OfficeSettings>(endpoint, {
     method: "PATCH",
     body: JSON.stringify({ ...patch, updated_at: now }),
   });

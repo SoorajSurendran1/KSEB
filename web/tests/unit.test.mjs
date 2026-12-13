@@ -194,3 +194,52 @@ test("globals.css includes @media print high-contrast stylesheet rules", () => {
   assert.equal(css.includes("@media print"), true);
 });
 
+test("PublicHeader localizes Menu, adds secondaryNavItems dropdown, and avoids 1024px squish", () => {
+  const header = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "layout", "public-header.tsx"),
+    "utf8"
+  );
+  assert.equal(header.includes("t.site.menuLabel"), true);
+  assert.equal(header.includes("secondaryNavItems"), true);
+  assert.equal(header.includes("xl:flex"), true);
+});
+
+test("AdminActivityLogsPage enforces SUPER_ADMIN or APPROVER RBAC", () => {
+  const page = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "admin", "(protected)", "activity-logs", "page.tsx"),
+    "utf8"
+  );
+  assert.equal(page.includes('user?.role !== "SUPER_ADMIN" && user?.role !== "APPROVER"'), true);
+});
+
+test("GalleryBrowser wraps tablist and validates https iframe src at render time", () => {
+  const gallery = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "public", "gallery-browser.tsx"),
+    "utf8"
+  );
+  assert.equal(gallery.includes('className="flex flex-wrap gap-2" role="tablist"'), true);
+  assert.equal(gallery.includes("/^https:\\/\\/.+/.test(activeVideo.video_url)"), true);
+});
+
+test("TeamDirectory sanitizes sectionHead phone link with toTelHref", () => {
+  const team = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "public", "team-directory.tsx"),
+    "utf8"
+  );
+  assert.equal(team.includes("href={`tel:${sectionHead.official_phone}`}"), false);
+  assert.equal(team.includes("toTelHref(sectionHead.official_phone)"), true);
+});
+
+test("/api/admin/users restricts access to SUPER_ADMIN with portalUserSchema", () => {
+  const route = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "users", "route.ts"),
+    "utf8"
+  );
+  assert.equal(route.includes('requireRole(["SUPER_ADMIN"])'), true);
+  assert.equal(route.includes("portalUserSchema.safeParse"), true);
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), "src", "components", "layout", "announcement-bar.tsx")),
+    false
+  );
+});
+

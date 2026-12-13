@@ -174,6 +174,15 @@ export const officeSettingsSchema = z.object({
   official_complaint_url: z.string().url(),
 });
 
+export const portalUserSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(255),
+  role: z.enum(["SUPER_ADMIN", "APPROVER", "EDITOR", "MEDIA_MANAGER"]),
+  mfa_enabled: z.boolean().default(false),
+  is_active: z.boolean().default(true),
+});
+
 export const ALLOWED_UPLOAD_MIME_TYPES = new Set([
   "image/jpeg",
   "image/png",

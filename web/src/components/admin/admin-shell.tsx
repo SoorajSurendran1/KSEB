@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -79,7 +79,12 @@ const ADMIN_NAV: {
     icon: Settings,
     roles: ["SUPER_ADMIN"],
   },
-  { href: "/admin/activity-logs", label: "Activity Logs", icon: Activity },
+  {
+    href: "/admin/activity-logs",
+    label: "Activity Logs",
+    icon: Activity,
+    roles: ["SUPER_ADMIN", "APPROVER"],
+  },
 ];
 
 export function AdminShell({
@@ -94,6 +99,20 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const syncInert = () => {
+      const el = sidebarRef.current as (HTMLElement & { inert: boolean }) | null;
+      if (!el) return;
+      const isNarrow = window.matchMedia("(max-width: 1023px)").matches;
+      el.inert = isNarrow && !sidebarOpen;
+    };
+    syncInert();
+    const mq = window.matchMedia("(max-width: 1023px)");
+    mq.addEventListener("change", syncInert);
+    return () => mq.removeEventListener("change", syncInert);
+  }, [sidebarOpen]);
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -107,7 +126,11 @@ export function AdminShell({
     ADMIN_NAV.find((item) => pathname.startsWith(item.href))?.label ?? "Dashboard";
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Redirect to login even if logout request fails on transient network
+    }
     router.push("/admin/login");
     router.refresh();
   };
@@ -125,13 +148,14 @@ export function AdminShell({
 
       {/* Sidebar */}
       <aside
+        ref={sidebarRef}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#D7E0D9] bg-white transition-transform lg:static lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex items-center justify-between border-b border-[#D7E0D9] px-4 py-4">
-          <Link href="/admin/dashboard" className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between border-b border-[#D7E0D9] px-4 py-3.5">
+          <Link href="/admin/dashboard" className="flex min-h-[44px] items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#176B45] text-white">
               <Building2 className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -143,7 +167,7 @@ export function AdminShell({
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-2 text-[#526259] hover:bg-[#EEF2EE] lg:hidden"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#526259] hover:bg-[#EEF2EE] lg:hidden cursor-pointer"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
@@ -177,14 +201,13 @@ export function AdminShell({
         <div className="border-t border-[#D7E0D9] p-3">
           <Link
             href="/"
-            className="mb-2 flex min-h-[40px] items-center justify-center rounded-lg border border-[#D7E0D9] text-xs font-semibold text-[#164B70] hover:bg-[#E7EFF5]"
+            className="mb-2 flex min-h-[44px] items-center justify-center rounded-lg border border-[#D7E0D9] text-xs font-semibold text-[#164B70] hover:bg-[#E7EFF5]"
           >
             View Public Portal →
           </Link>
           <Button
             type="button"
             variant="outline"
-            size="sm"
             className="w-full"
             onClick={handleLogout}
           >
@@ -197,12 +220,12 @@ export function AdminShell({
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#D7E0D9] bg-white px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[#D7E0D9] bg-white px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#D7E0D9] lg:hidden"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-[#D7E0D9] lg:hidden cursor-pointer"
               aria-label="Open sidebar"
             >
               <Menu className="h-5 w-5" />
@@ -215,10 +238,11 @@ export function AdminShell({
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/admin/dashboard#approvals"
-              className="relative inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-1.5 text-xs font-semibold text-[#17231D] hover:bg-[#EEF2EE]"
+              aria-label={`Approvals (${pendingApprovalsCount} pending)`}
+              className="relative inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#17231D] hover:bg-[#EEF2EE] sm:px-3 whitespace-nowrap"
             >
               <Bell className="h-4 w-4 text-[#164B70]" aria-hidden="true" />
               <span className="hidden sm:inline">Approvals</span>
@@ -229,13 +253,13 @@ export function AdminShell({
               )}
             </Link>
 
-            <div className="flex items-center gap-2 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] px-3 py-1.5">
-              <CheckSquare className="hidden h-4 w-4 text-[#176B45] sm:block" aria-hidden="true" />
-              <div className="text-right">
-                <p className="text-xs font-bold text-[#17231D] leading-tight">
+            <div className="flex items-center gap-2 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] px-2.5 py-1.5 sm:px-3">
+              <CheckSquare className="hidden h-4 w-4 shrink-0 text-[#176B45] sm:block" aria-hidden="true" />
+              <div className="max-w-[92px] text-right sm:max-w-none">
+                <p className="truncate text-xs font-bold text-[#17231D] leading-tight">
                   {user.name}
                 </p>
-                <p className="text-[11px] font-semibold text-[#164B70]">
+                <p className="truncate text-[10px] font-semibold text-[#164B70] sm:text-[11px]">
                   {user.role}
                 </p>
               </div>

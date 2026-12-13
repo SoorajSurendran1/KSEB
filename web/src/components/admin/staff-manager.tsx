@@ -129,6 +129,8 @@ export function StaffManager({
       resetForm();
       setMsg("Staff record saved.");
       router.refresh();
+    } catch {
+      setMsg("Network error. Failed to save staff record.");
     } finally {
       setSaving(false);
     }
@@ -138,11 +140,20 @@ export function StaffManager({
     if (!window.confirm("Remove this staff profile? This action is logged.")) {
       return;
     }
-    const res = await fetch(
-      `/api/admin/content?collection=employees&id=${encodeURIComponent(id)}`,
-      { method: "DELETE" }
-    );
-    if (res.ok) router.refresh();
+    try {
+      const res = await fetch(
+        `/api/admin/content?collection=employees&id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        setMsg(json.error || "Delete failed");
+      }
+    } catch {
+      setMsg("Network error. Failed to delete staff record.");
+    }
   };
 
   return (

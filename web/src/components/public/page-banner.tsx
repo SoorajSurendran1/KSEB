@@ -52,7 +52,7 @@ export function PageBanner({
           >
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-white/80 transition-colors hover:text-white"
+              className="-my-1.5 inline-flex min-h-[40px] items-center gap-1.5 py-1.5 text-white/80 transition-colors hover:text-white lg:my-0 lg:min-h-0 lg:py-0"
             >
               <Home className="h-3.5 w-3.5 text-[#E8B84A]" aria-hidden="true" />
               <span>{t.nav.home}</span>

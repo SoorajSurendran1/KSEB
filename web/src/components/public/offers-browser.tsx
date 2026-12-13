@@ -141,7 +141,7 @@ export function OffersBrowser({ offers }: { offers: Offer[] }) {
         <div
           className={
             filtered.length === 1
-              ? "grid gap-6"
+              ? "grid max-w-3xl gap-6"
               : "grid gap-6 md:grid-cols-2"
           }
         >

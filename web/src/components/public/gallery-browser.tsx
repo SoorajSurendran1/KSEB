@@ -123,7 +123,7 @@ export function GalleryBrowser({
     <div className="space-y-6">
       {/* Tabs & Category Filters */}
       <div className="flex flex-col gap-4 rounded-2xl border border-[#D7E0D9] bg-white p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex gap-2" role="tablist">
+        <div className="flex flex-wrap gap-2" role="tablist">
           <Button
             type="button"
             role="tab"
@@ -153,7 +153,7 @@ export function GalleryBrowser({
             type="button"
             size="sm"
             variant={categoryId === "all" ? "default" : "outline"}
-            className="rounded-full"
+            className="min-h-[42px] rounded-full sm:min-h-[38px]"
             onClick={() => setCategoryId("all")}
           >
             {t.gallery.allCategories}
@@ -164,7 +164,7 @@ export function GalleryBrowser({
               type="button"
               size="sm"
               variant={categoryId === cat.id ? "default" : "outline"}
-              className="rounded-full"
+              className="min-h-[42px] rounded-full sm:min-h-[38px]"
               onClick={() => setCategoryId(cat.id)}
             >
               {pickLocalized(
@@ -452,7 +452,7 @@ export function GalleryBrowser({
                     </a>
                   )}
                 </div>
-              ) : (
+              ) : /^https:\/\/.+/.test(activeVideo.video_url) ? (
                 <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
                   <iframe
                     src={activeVideo.video_url}
@@ -465,6 +465,11 @@ export function GalleryBrowser({
                     allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
+                </div>
+              ) : (
+                <div className="flex items-center gap-3 rounded-xl border border-[#D7E0D9] bg-[#F7F9F7] p-4 text-sm text-[#526259]">
+                  <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t.gallery.emptyVideos}</span>
                 </div>
               )}
               <p className="text-sm text-[#526259]">

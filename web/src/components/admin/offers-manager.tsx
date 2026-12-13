@@ -110,6 +110,8 @@ export function OffersManager({
       reset();
       setMsg("Scheme saved successfully.");
       router.refresh();
+    } catch {
+      setMsg("Network error. Failed to save scheme.");
     } finally {
       setSaving(false);
     }
@@ -119,15 +121,24 @@ export function OffersManager({
     if (!window.confirm("Delete this scheme? This action is logged.")) {
       return;
     }
-    const res = await fetch(
-      `/api/admin/content?collection=offers&id=${encodeURIComponent(id)}`,
-      { method: "DELETE" }
-    );
-    if (res.ok) router.refresh();
+    try {
+      const res = await fetch(
+        `/api/admin/content?collection=offers&id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        setMsg(json.error || "Delete failed");
+      }
+    } catch {
+      setMsg("Network error. Failed to delete scheme.");
+    }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 overflow-x-hidden">
       <Card>
         <CardHeader>
           <CardTitle>{editingId ? "Edit Scheme / Offer" : "Add Scheme / Offer"}</CardTitle>
@@ -175,20 +186,22 @@ export function OffersManager({
           />
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-sm font-semibold">Start Date</label>
               <Input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
+                className="min-w-0 w-full"
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label className="block text-sm font-semibold">Expiry Date</label>
               <Input
                 type="date"
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
+                className="min-w-0 w-full"
               />
             </div>
           </div>
@@ -233,8 +246,8 @@ export function OffersManager({
               key={o.id}
               className="flex flex-col gap-3 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] p-4 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div>
-                <div className="flex items-center gap-2 mb-1">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
                   <Badge variant={o.status === "published" ? "default" : "muted"}>
                     {o.status}
                   </Badge>

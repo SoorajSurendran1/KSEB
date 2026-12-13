@@ -148,6 +148,8 @@ export function AnnouncementsManager({
       resetForm();
       setStatusMessage("Saved successfully.");
       router.refresh();
+    } catch {
+      setStatusMessage("Network error. Failed to save announcement.");
     } finally {
       setSaving(false);
     }
@@ -157,15 +159,19 @@ export function AnnouncementsManager({
     if (!window.confirm("Delete this announcement? This action is logged.")) {
       return;
     }
-    const res = await fetch(
-      `/api/admin/content?collection=announcements&id=${encodeURIComponent(id)}`,
-      { method: "DELETE" }
-    );
-    if (res.ok) {
-      router.refresh();
-    } else {
-      const json = (await res.json()) as { error?: string };
-      setStatusMessage(json.error || "Delete failed");
+    try {
+      const res = await fetch(
+        `/api/admin/content?collection=announcements&id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        setStatusMessage(json.error || "Delete failed");
+      }
+    } catch {
+      setStatusMessage("Network error. Failed to delete announcement.");
     }
   };
 

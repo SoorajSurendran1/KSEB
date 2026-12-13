@@ -94,6 +94,8 @@ export function PagesManager({
       }
       setMsg("Page content updated.");
       router.refresh();
+    } catch {
+      setMsg("Network error. Failed to update page content.");
     } finally {
       setSaving(false);
     }

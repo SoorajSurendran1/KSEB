@@ -43,6 +43,8 @@ export function SettingsManager({
       }
       setMsg("Office settings updated.");
       router.refresh();
+    } catch {
+      setMsg("Network error. Failed to update office settings.");
     } finally {
       setSaving(false);
     }

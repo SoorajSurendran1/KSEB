@@ -121,6 +121,8 @@ export function PhotoGalleryManager({
       resetForm();
       setMsg("Photo asset saved.");
       router.refresh();
+    } catch {
+      setMsg("Network error. Failed to save photo asset.");
     } finally {
       setSaving(false);
     }
@@ -130,11 +132,20 @@ export function PhotoGalleryManager({
     if (!window.confirm("Remove this media item?")) {
       return;
     }
-    const res = await fetch(
-      `/api/admin/content?collection=media_assets&id=${encodeURIComponent(id)}`,
-      { method: "DELETE" }
-    );
-    if (res.ok) router.refresh();
+    try {
+      const res = await fetch(
+        `/api/admin/content?collection=media_assets&id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        setMsg(json.error || "Delete failed");
+      }
+    } catch {
+      setMsg("Network error. Failed to delete photo asset.");
+    }
   };
 
   return (
@@ -364,6 +375,8 @@ export function VideoGalleryManager({
       resetForm();
       setMsg("Video item saved.");
       router.refresh();
+    } catch {
+      setMsg("Network error. Failed to save video item.");
     } finally {
       setSaving(false);
     }
@@ -373,11 +386,20 @@ export function VideoGalleryManager({
     if (!window.confirm("Remove this media item?")) {
       return;
     }
-    const res = await fetch(
-      `/api/admin/content?collection=videos&id=${encodeURIComponent(id)}`,
-      { method: "DELETE" }
-    );
-    if (res.ok) router.refresh();
+    try {
+      const res = await fetch(
+        `/api/admin/content?collection=videos&id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        setMsg(json.error || "Delete failed");
+      }
+    } catch {
+      setMsg("Network error. Failed to delete video item.");
+    }
   };
 
   return (

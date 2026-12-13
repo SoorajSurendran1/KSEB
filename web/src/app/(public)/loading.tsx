@@ -5,7 +5,7 @@ export default function PublicLoading() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading page content"
+      aria-label="ലോഡ് ചെയ്യുന്നു... / Loading page content"
       className="min-h-screen bg-[#F7F9F7]"
     >
       {/* Matching S-Curve Banner Skeleton */}
@@ -47,7 +47,7 @@ export default function PublicLoading() {
           ))}
         </div>
       </div>
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">ലോഡ് ചെയ്യുന്നു... / Loading...</span>
     </div>
   );
 }
