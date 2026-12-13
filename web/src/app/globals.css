@@ -191,7 +191,8 @@ body {
   header,
   footer,
   nav,
-  [role="tablist"] {
+  [role="tablist"],
+  [role="group"] {
     display: none !important;
   }
   body,

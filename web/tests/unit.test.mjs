@@ -212,12 +212,12 @@ test("AdminActivityLogsPage enforces SUPER_ADMIN or APPROVER RBAC", () => {
   assert.equal(page.includes('user?.role !== "SUPER_ADMIN" && user?.role !== "APPROVER"'), true);
 });
 
-test("GalleryBrowser wraps tablist and validates https iframe src at render time", () => {
+test("GalleryBrowser wraps filter group and validates https iframe src at render time", () => {
   const gallery = fs.readFileSync(
     path.join(process.cwd(), "src", "components", "public", "gallery-browser.tsx"),
     "utf8"
   );
-  assert.equal(gallery.includes('className="flex flex-wrap gap-2" role="tablist"'), true);
+  assert.equal(gallery.includes('className="flex flex-wrap gap-2" role="group"'), true);
   assert.equal(gallery.includes("/^https:\\/\\/.+/.test(activeVideo.video_url)"), true);
 });
 
@@ -316,5 +316,44 @@ test("AboutContent has null fallback and next.config.ts includes Content-Securit
   assert.equal(about.includes("Office profile content is currently being updated."), true);
   assert.equal(nextCfg.includes("Content-Security-Policy"), true);
   assert.equal(nextCfg.includes("frame-ancestors 'self'"), true);
+});
+
+test("PublicHeader brand link has visible focus ring and OffersManager includes New Scheme reset", () => {
+  const header = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "layout", "public-header.tsx"),
+    "utf8"
+  );
+  const offersMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "offers-manager.tsx"),
+    "utf8"
+  );
+  assert.equal(header.includes("focus-visible:ring-2 focus-visible:ring-[#E8B84A]"), true);
+  assert.equal(offersMgr.includes("New Scheme"), true);
+});
+
+test("AnnouncementsManager uses toLocalDateTimeInput and StatusBanner separates errors from success", () => {
+  const annMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "announcements-manager.tsx"),
+    "utf8"
+  );
+  const banner = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "status-banner.tsx"),
+    "utf8"
+  );
+  assert.equal(annMgr.includes("toLocalDateTimeInput(item.scheduled_for)"), true);
+  assert.equal(banner.includes('role="alert"'), true);
+  assert.equal(banner.includes('role="status"'), true);
+});
+
+test("Unused 992KB kumbazha-hero-bg.jpg is removed and subpages define description metadata", () => {
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), "public", "images", "kumbazha-hero-bg.jpg")),
+    false
+  );
+  const offersPage = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "(public)", "offers", "page.tsx"),
+    "utf8"
+  );
+  assert.equal(offersPage.includes("description: t.offers.subtitle"), true);
 });
 

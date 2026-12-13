@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { BilingualField } from "@/components/admin/bilingual-field";
+import { StatusBanner } from "@/components/admin/status-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -57,11 +58,7 @@ export function SettingsManager({
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSave} className="space-y-4">
-          {msg && (
-            <p className="rounded-lg bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]">
-              {msg}
-            </p>
-          )}
+          <StatusBanner message={msg} />
           <BilingualField
             label="Office Name"
             mlValue={form.office_name_ml}

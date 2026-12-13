@@ -121,11 +121,10 @@ export function TeamDirectory({ employees }: { employees: Employee[] }) {
     <div className="space-y-6 sm:space-y-8">
       {/* Unified Department Filter + Search Bar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[#D7E0D9] bg-white p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label={t.team.department}>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t.team.department}>
           <button
             type="button"
-            role="tab"
-            aria-selected={selectedDept === "all"}
+            aria-pressed={selectedDept === "all"}
             onClick={() => setSelectedDept("all")}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer xl:min-h-[40px] ${
               selectedDept === "all"
@@ -152,8 +151,7 @@ export function TeamDirectory({ employees }: { employees: Employee[] }) {
               <button
                 key={dept.id}
                 type="button"
-                role="tab"
-                aria-selected={selected}
+                aria-pressed={selected}
                 onClick={() => setSelectedDept(dept.id)}
                 className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer xl:min-h-[40px] ${
                   selected

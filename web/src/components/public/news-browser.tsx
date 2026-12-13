@@ -183,7 +183,7 @@ export function NewsBrowser({
           {/* Source Switcher */}
           <div
             className="flex flex-wrap gap-2"
-            role="tablist"
+            role="group"
             aria-label={t.news.allSources}
           >
             {[
@@ -204,8 +204,7 @@ export function NewsBrowser({
                 <button
                   key={tab.key}
                   type="button"
-                  role="tab"
-                  aria-selected={selected}
+                  aria-pressed={selected}
                   onClick={() => setSourceFilter(tab.key)}
                   className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer xl:min-h-[40px] ${
                     selected

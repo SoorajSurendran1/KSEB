@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2, Upload } from "lucide-react";
-import { submitApprovalRequest } from "@/lib/admin-client";
+import { submitApprovalRequest, toLocalDateTimeInput } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
+import { StatusBanner } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +27,7 @@ export function AnnouncementsManager({
 }) {
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [titleMl, setTitleMl] = useState("");
@@ -74,7 +76,7 @@ export function AnnouncementsManager({
     setSourceType(item.source_type ?? "section_custom");
     setExternalUrl(item.external_url || "");
     setIsUrgent(item.is_urgent);
-    setScheduledFor(item.scheduled_for ? item.scheduled_for.slice(0, 16) : "");
+    setScheduledFor(toLocalDateTimeInput(item.scheduled_for));
     setAttachmentUrl(item.attachment_url || "");
     setAttachmentName(item.attachment_name || "");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -106,6 +108,7 @@ export function AnnouncementsManager({
   };
 
   const saveAnnouncement = async (targetStatus: ContentStatus) => {
+    if (formRef.current && !formRef.current.reportValidity()) return;
     setSaving(true);
     setStatusMessage(null);
     try {
@@ -195,12 +198,9 @@ export function AnnouncementsManager({
             )}
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {statusMessage && (
-            <p className="rounded-lg border border-[#D7E0D9] bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]">
-              {statusMessage}
-            </p>
-          )}
+        <CardContent>
+          <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <StatusBanner message={statusMessage} />
 
           <BilingualField
             label="Announcement Title"
@@ -344,6 +344,7 @@ export function AnnouncementsManager({
               </Button>
             )}
           </div>
+          </form>
         </CardContent>
       </Card>
 

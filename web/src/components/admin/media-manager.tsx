@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2, Upload } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
+import { StatusBanner } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +29,7 @@ export function PhotoGalleryManager({
 }) {
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
@@ -81,6 +83,7 @@ export function PhotoGalleryManager({
   };
 
   const savePhoto = async (status: ContentStatus) => {
+    if (formRef.current && !formRef.current.reportValidity()) return;
     setSaving(true);
     setMsg(null);
     try {
@@ -167,12 +170,9 @@ export function PhotoGalleryManager({
             )}
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {msg && (
-            <p className="rounded-lg bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]">
-              {msg}
-            </p>
-          )}
+        <CardContent>
+          <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <StatusBanner message={msg} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label className="block text-sm font-semibold">Category</label>
@@ -235,6 +235,7 @@ export function PhotoGalleryManager({
               </Button>
             )}
           </div>
+          </form>
         </CardContent>
       </Card>
 
@@ -294,6 +295,7 @@ export function VideoGalleryManager({
 }) {
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
@@ -336,6 +338,7 @@ export function VideoGalleryManager({
   };
 
   const saveVideo = async (status: ContentStatus) => {
+    if (formRef.current && !formRef.current.reportValidity()) return;
     setSaving(true);
     setMsg(null);
     try {
@@ -421,12 +424,9 @@ export function VideoGalleryManager({
             )}
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {msg && (
-            <p className="rounded-lg bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]">
-              {msg}
-            </p>
-          )}
+        <CardContent>
+          <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <StatusBanner message={msg} />
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <label className="block text-sm font-semibold">Category</label>
@@ -493,6 +493,7 @@ export function VideoGalleryManager({
               </Button>
             )}
           </div>
+          </form>
         </CardContent>
       </Card>
 

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2 } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
+import { StatusBanner } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +21,7 @@ export function OffersManager({
 }) {
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [titleMl, setTitleMl] = useState("");
@@ -67,6 +69,11 @@ export function OffersManager({
   };
 
   const saveOffer = async (targetStatus: ContentStatus) => {
+    if (formRef.current && !formRef.current.reportValidity()) return;
+    if (expiryDate < startDate) {
+      setMsg("Error: Expiry date must be on or after start date.");
+      return;
+    }
     setSaving(true);
     setMsg(null);
     try {
@@ -143,14 +150,18 @@ export function OffersManager({
     <div className="space-y-6 overflow-x-hidden">
       <Card>
         <CardHeader>
-          <CardTitle>{editingId ? "Edit Scheme / Offer" : "Add Scheme / Offer"}</CardTitle>
+          <CardTitle className="flex items-center justify-between gap-2">
+            <span>{editingId ? "Edit Scheme / Offer" : "Add Scheme / Offer"}</span>
+            {editingId && (
+              <Button type="button" size="sm" variant="outline" onClick={reset}>
+                New Scheme
+              </Button>
+            )}
+          </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {msg && (
-            <p className="rounded-lg bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]">
-              {msg}
-            </p>
-          )}
+        <CardContent>
+          <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <StatusBanner message={msg} />
           <BilingualField
             label="Scheme Title"
             mlValue={titleMl}
@@ -235,6 +246,7 @@ export function OffersManager({
               </Button>
             )}
           </div>
+          </form>
         </CardContent>
       </Card>
 

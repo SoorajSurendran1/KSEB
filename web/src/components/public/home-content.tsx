@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -519,10 +520,12 @@ export function HomeContent({
                   </p>
                 </div>
                 <div className="overflow-hidden rounded-2xl border border-white/60 bg-white">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src="/images/kumbazha-substation.jpg"
                     alt={officeName}
+                    width={800}
+                    height={600}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     className="aspect-[4/3] w-full object-cover"
                   />
                 </div>
@@ -662,11 +665,12 @@ export function HomeContent({
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded-3xl border border-[#D7E0D9] bg-[#F7F9F7]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/images/rooftop-solar.jpg"
                 alt={t.home.highlightsTitle}
-                loading="lazy"
+                width={800}
+                height={600}
+                sizes="(max-width: 1024px) 100vw, 40vw"
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>
@@ -737,6 +741,10 @@ export function HomeContent({
               {t.gallery.title}
             </h2>
           </div>
+
+          <p className="text-xs font-medium text-white/75 sm:hidden">
+            {lang === "ml" ? "കൂടുതൽ കാണാൻ ഇടത്തോട്ട് സ്വൈപ്പ് ചെയ്യുക →" : "Swipe to explore gallery →"}
+          </p>
 
           <div className="kseb-no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
             {photos.slice(0, 3).map((photo) => (

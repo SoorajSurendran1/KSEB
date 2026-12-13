@@ -76,7 +76,7 @@ export function OffersBrowser({ offers }: { offers: Offer[] }) {
       <div className="flex flex-col gap-3 rounded-2xl border border-[#D7E0D9] bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div
           className="flex flex-wrap gap-2"
-          role="tablist"
+          role="group"
           aria-label={t.offers.title}
         >
           {filterTabs.map((tab) => {
@@ -85,8 +85,7 @@ export function OffersBrowser({ offers }: { offers: Offer[] }) {
               <button
                 key={tab.key}
                 type="button"
-                role="tab"
-                aria-selected={selected}
+                aria-pressed={selected}
                 onClick={() => setFilter(tab.key)}
                 className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer xl:min-h-[40px] ${
                   selected

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, ShieldCheck } from "lucide-react";
+import { StatusBanner } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -104,11 +105,7 @@ export function UsersManager({
         </CardHeader>
         <CardContent>
           <form onSubmit={handleCreate} className="space-y-4">
-            {msg && (
-              <p className="rounded-lg bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]">
-                {msg}
-              </p>
-            )}
+            <StatusBanner message={msg} />
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1">
                 <label className="block text-xs font-semibold">Full Name</label>

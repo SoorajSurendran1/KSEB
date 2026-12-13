@@ -106,7 +106,7 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
         {/* Left: Official KSEB Logo + Office Name (never shrinks to 0px) */}
         <Link
           href="/"
-          className="flex min-h-[44px] min-w-0 shrink items-center gap-2 rounded-lg focus-visible:outline-none xl:shrink-0"
+          className="flex min-h-[44px] min-w-0 shrink items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8B84A] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent xl:shrink-0"
         >
           <div
             className={cn(

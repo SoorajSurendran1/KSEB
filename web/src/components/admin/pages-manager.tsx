@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ExternalLink, Save, Send } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
+import { StatusBanner } from "@/components/admin/status-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ContentStatus, PageContent, UserRole } from "@/types/cms";
@@ -19,6 +20,7 @@ export function PagesManager({
 }) {
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
+  const formRef = useRef<HTMLFormElement | null>(null);
   const [selectedSlug, setSelectedSlug] = useState(initialPages[0]?.slug ?? "");
   const page = initialPages.find((p) => p.slug === selectedSlug) ?? initialPages[0];
 
@@ -55,6 +57,7 @@ export function PagesManager({
   };
 
   const savePage = async (status: ContentStatus) => {
+    if (formRef.current && !formRef.current.reportValidity()) return;
     setSaving(true);
     setMsg(null);
     try {
@@ -131,12 +134,9 @@ export function PagesManager({
           </div>
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {msg && (
-          <p className="rounded-lg bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]">
-            {msg}
-          </p>
-        )}
+      <CardContent>
+        <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-4">
+        <StatusBanner message={msg} />
         <BilingualField
           label="Page Title"
           mlValue={titleMl}
@@ -176,6 +176,7 @@ export function PagesManager({
             </Button>
           )}
         </div>
+        </form>
       </CardContent>
     </Card>
   );

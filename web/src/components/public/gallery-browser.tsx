@@ -123,11 +123,10 @@ export function GalleryBrowser({
     <div className="space-y-6">
       {/* Tabs & Category Filters */}
       <div className="flex flex-col gap-4 rounded-2xl border border-[#D7E0D9] bg-white p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-2" role="tablist">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t.gallery.title}>
           <Button
             type="button"
-            role="tab"
-            aria-selected={tab === "photos"}
+            aria-pressed={tab === "photos"}
             variant={tab === "photos" ? "default" : "outline"}
             className="rounded-full"
             onClick={() => setTab("photos")}
@@ -137,8 +136,7 @@ export function GalleryBrowser({
           </Button>
           <Button
             type="button"
-            role="tab"
-            aria-selected={tab === "videos"}
+            aria-pressed={tab === "videos"}
             variant={tab === "videos" ? "secondary" : "outline"}
             className="rounded-full"
             onClick={() => setTab("videos")}

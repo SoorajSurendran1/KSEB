@@ -10,7 +10,8 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getServerLanguage();
-  return { title: getDictionary(lang).offers.title };
+  const t = getDictionary(lang);
+  return { title: t.offers.title, description: t.offers.subtitle };
 }
 
 export default async function OffersPage() {

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Plus, Send, Trash2 } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
+import { StatusBanner } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +31,7 @@ export function StaffManager({
 }) {
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [nameMl, setNameMl] = useState("");
@@ -76,6 +78,7 @@ export function StaffManager({
   };
 
   const saveEmployee = async (status: ContentStatus) => {
+    if (formRef.current && !formRef.current.reportValidity()) return;
     setSaving(true);
     setMsg(null);
     try {
@@ -171,12 +174,9 @@ export function StaffManager({
             )}
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {msg && (
-            <p className="rounded-lg bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]">
-              {msg}
-            </p>
-          )}
+        <CardContent>
+          <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <StatusBanner message={msg} />
           <BilingualField
             label="Employee Name"
             mlValue={nameMl}
@@ -277,6 +277,7 @@ export function StaffManager({
               </Button>
             )}
           </div>
+          </form>
         </CardContent>
       </Card>
 
