@@ -120,7 +120,7 @@ export function HomeContent({
   return (
     <div className="kseb-subtle-gradient">
       {/* 3. Hero Section — Full-Bleed Kerala Misty Hills & Substation Hero */}
-      <section className="kseb-hero-gradient relative w-full overflow-hidden pt-20 text-white sm:pt-28 lg:pt-32">
+      <section className="kseb-hero-gradient relative w-full overflow-hidden pt-16 text-white sm:pt-24 lg:pt-28">
         {/* Responsive Art-Directed Background Photograph (Mobile 9:16 / Tablet 4:3 / Desktop 16:9) */}
         <picture>
           <source
@@ -149,7 +149,7 @@ export function HomeContent({
               "linear-gradient(180deg, rgba(23,35,29,0.58) 0%, rgba(23,35,29,0.22) 48%, rgba(6,48,35,0.52) 100%)",
           }}
         />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-4 px-4 pb-5 sm:gap-8 sm:px-8 sm:pb-10 md:min-h-[380px] lg:min-h-[450px] lg:gap-12 lg:px-12 lg:pb-12 xl:px-16">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-3 px-4 pb-3 sm:gap-6 sm:px-8 sm:pb-6 md:min-h-[300px] lg:min-h-[340px] lg:gap-8 lg:px-12 lg:pb-8 xl:min-h-[420px] xl:px-16">
           {/* Top Row: Clean Hero Landscape on Left + Desktop/Tablet Top-Right Tagline/CTAs */}
           <div className="flex flex-col items-start justify-end gap-5 md:flex-row">
             {/* Desktop/Tablet top-right tagline & CTAs (on mobile <768px these appear logically BELOW the H1) */}
@@ -206,7 +206,7 @@ export function HomeContent({
                   ))}
                   <Link
                     href="/team"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-[#17231D] text-xs font-bold text-white hover:bg-[#176B45] lg:h-10 lg:w-10"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-[#17231D] text-xs font-bold text-white hover:bg-[#176B45] xl:h-10 xl:w-10"
                     aria-label={t.home.viewFullTeam}
                   >
                     +
@@ -255,14 +255,14 @@ export function HomeContent({
         <div className="kseb-services-strip relative z-10 w-full">
           <section
             id="quick-services"
-            className="pt-2 pb-5 sm:py-7"
+            className="pt-1 pb-3 sm:py-5"
           >
-          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-2.5 px-4 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-4 sm:px-8 lg:gap-5 lg:px-12 xl:px-16">
+          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-2 px-4 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5 sm:px-8 lg:gap-4 lg:px-12 xl:px-16">
             <a
               href={settings.official_bill_payment_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="kseb-service-pill inline-flex min-h-[52px] items-center justify-between gap-1.5 rounded-2xl px-3 py-2.5 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:gap-2 sm:rounded-full sm:px-5 sm:text-sm"
+              className="kseb-service-pill inline-flex min-h-[44px] items-center justify-between gap-1.5 rounded-2xl px-3 py-2 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:gap-2 sm:rounded-full sm:px-5 sm:text-sm"
             >
               <span className="flex items-center gap-2 min-w-0">
                 <CreditCard className="h-4 w-4 shrink-0 text-[#E8B84A]" aria-hidden="true" />
@@ -274,7 +274,7 @@ export function HomeContent({
               href={settings.official_consumer_portal_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="kseb-service-pill inline-flex min-h-[52px] items-center justify-between gap-1.5 rounded-2xl px-3 py-2.5 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:gap-2 sm:rounded-full sm:px-5 sm:text-sm"
+              className="kseb-service-pill inline-flex min-h-[44px] items-center justify-between gap-1.5 rounded-2xl px-3 py-2 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:gap-2 sm:rounded-full sm:px-5 sm:text-sm"
             >
               <span className="flex items-center gap-2 min-w-0">
                 <PlusCircle className="h-4 w-4 shrink-0 text-[#97DCB8]" aria-hidden="true" />
@@ -286,7 +286,7 @@ export function HomeContent({
               href={settings.official_complaint_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="kseb-service-pill inline-flex min-h-[52px] items-center justify-between gap-1.5 rounded-2xl px-3 py-2.5 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:gap-2 sm:rounded-full sm:px-5 sm:text-sm"
+              className="kseb-service-pill inline-flex min-h-[44px] items-center justify-between gap-1.5 rounded-2xl px-3 py-2 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:gap-2 sm:rounded-full sm:px-5 sm:text-sm"
             >
               <span className="flex items-center gap-2 min-w-0">
                 <ShieldAlert className="h-4 w-4 shrink-0 text-[#E8B84A]" aria-hidden="true" />
@@ -296,21 +296,21 @@ export function HomeContent({
             </a>
             <Link
               href="/about"
-              className="kseb-service-pill inline-flex min-h-[52px] items-center gap-2 rounded-2xl px-3 py-2.5 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
+              className="kseb-service-pill inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-3 py-2 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
             >
               <Building2 className="h-4 w-4 shrink-0 text-[#97DCB8]" aria-hidden="true" />
               <span>{t.nav.about}</span>
             </Link>
             <Link
               href="/gallery"
-              className="kseb-service-pill inline-flex min-h-[52px] items-center gap-2 rounded-2xl px-3 py-2.5 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
+              className="kseb-service-pill inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-3 py-2 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
             >
               <ImageIcon className="h-4 w-4 shrink-0 text-[#97DCB8]" aria-hidden="true" />
               <span>{t.nav.gallery}</span>
             </Link>
             <Link
               href="/history"
-              className="kseb-service-pill inline-flex min-h-[52px] items-center gap-2 rounded-2xl px-3 py-2.5 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
+              className="kseb-service-pill inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-3 py-2 text-xs leading-tight font-semibold text-white transition-all duration-200 sm:min-h-[46px] sm:rounded-full sm:px-5 sm:text-sm"
             >
               <History className="h-4 w-4 shrink-0 text-[#97DCB8]" aria-hidden="true" />
               <span>{t.nav.history}</span>
@@ -577,7 +577,7 @@ export function HomeContent({
           </div>
           <Link
             href="/offers"
-            className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-full bg-[var(--kseb-sage)] px-5 py-2 text-sm font-semibold text-[var(--kseb-text)] transition-colors hover:bg-white lg:min-h-[40px]"
+            className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-full bg-[var(--kseb-sage)] px-5 py-2 text-sm font-semibold text-[var(--kseb-text)] transition-colors hover:bg-white xl:min-h-[40px]"
           >
             <span>{t.home.viewAllOffers}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -853,7 +853,7 @@ export function HomeContent({
           </div>
           <Link
             href="/team"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DCE6D3] px-5 py-2 text-sm font-semibold text-[#17231D] hover:bg-[#C8D7BC] lg:min-h-[40px]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DCE6D3] px-5 py-2 text-sm font-semibold text-[#17231D] hover:bg-[#C8D7BC] xl:min-h-[40px]"
           >
             <span>{t.home.viewFullTeam}</span>
           </Link>
@@ -967,7 +967,7 @@ export function HomeContent({
                 </h3>
                 <Link
                   href="/history"
-                  className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#DCE6D3] hover:text-white hover:underline lg:min-h-0"
+                  className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#DCE6D3] hover:text-white hover:underline xl:min-h-0"
                 >
                   {t.home.viewHistory} →
                 </Link>
@@ -1035,7 +1035,7 @@ export function HomeContent({
                         {idx > 0 && <span aria-hidden="true">/</span>}
                         <a
                           href={toTelHref(num)}
-                          className="inline-flex min-h-[44px] items-center font-semibold text-[#17231D] hover:underline lg:min-h-0"
+                          className="inline-flex min-h-[44px] items-center font-semibold text-[#17231D] hover:underline xl:min-h-0"
                         >
                           {num}
                         </a>
@@ -1045,7 +1045,7 @@ export function HomeContent({
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Mail className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
-                  <a href={`mailto:${settings.email}`} className="inline-flex min-h-[44px] items-center break-all hover:underline lg:min-h-0">
+                  <a href={`mailto:${settings.email}`} className="inline-flex min-h-[44px] items-center break-all hover:underline xl:min-h-0">
                     {settings.email}
                   </a>
                 </div>

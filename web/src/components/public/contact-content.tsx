@@ -98,7 +98,7 @@ export function ContactContent({
                       {idx > 0 && <span aria-hidden="true">/</span>}
                       <a
                         href={toTelHref(num)}
-                        className="inline-flex min-h-[44px] items-center font-semibold text-[#164B70] hover:underline lg:min-h-0"
+                        className="inline-flex min-h-[44px] items-center font-semibold text-[#164B70] hover:underline xl:min-h-0"
                       >
                         {num}
                       </a>
@@ -128,7 +128,7 @@ export function ContactContent({
                 </p>
                 <a
                   href={`mailto:${settings.email}`}
-                  className="mt-0.5 inline-flex min-h-[44px] items-center font-medium text-[#164B70] hover:underline break-all lg:min-h-0"
+                  className="mt-0.5 inline-flex min-h-[44px] items-center font-medium text-[#164B70] hover:underline break-all xl:min-h-0"
                 >
                   {settings.email}
                 </a>
@@ -189,7 +189,7 @@ export function ContactContent({
                   href={getDirectionsUrl(settings.map_embed_url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#E6F2EC] px-3.5 py-1.5 text-xs font-semibold text-[#176B45] transition-colors hover:bg-[#176B45] hover:text-white lg:min-h-[36px]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#E6F2EC] px-3.5 py-1.5 text-xs font-semibold text-[#176B45] transition-colors hover:bg-[#176B45] hover:text-white xl:min-h-[36px]"
                 >
                   <span>{lang === "ml" ? "മാപ്പിൽ തുറക്കുക" : "Open Directions"}</span>
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />

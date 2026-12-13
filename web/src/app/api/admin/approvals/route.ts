@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifySameOrigin } from "@/lib/auth/csrf";
+import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { requireRole } from "@/lib/auth/session";
 import {
   recordActivityLog,
@@ -29,6 +30,13 @@ export async function POST(req: NextRequest) {
 
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
+  const rate = checkRateLimit(`admin-approvals:${ip}`, 40, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Rate limit exceeded. Retry in ${rate.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
 
   if (body.action === "submit") {
     const auth = await requireRole([

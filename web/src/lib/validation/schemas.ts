@@ -55,6 +55,9 @@ export const offerSchema = z.object({
     .optional()
     .or(z.literal("")),
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
+}).refine((data) => data.expiry_date >= data.start_date, {
+  message: "Expiry date must be on or after start date",
+  path: ["expiry_date"],
 });
 
 export const employeeSchema = z.object({

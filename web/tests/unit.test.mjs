@@ -271,8 +271,50 @@ test("Button sm and AdminShell preserve 44px touch targets on mobile and tablet"
     path.join(process.cwd(), "src", "components", "admin", "admin-shell.tsx"),
     "utf8"
   );
-  assert.equal(button.includes("min-h-[44px] min-w-[44px] lg:min-h-[38px]"), true);
+  assert.equal(button.includes("min-h-[44px] min-w-[44px] xl:min-h-[38px]"), true);
   assert.equal(shell.includes('<span className="lg:hidden">{activeNavLabel}</span>'), true);
   assert.equal(shell.includes("min-h-[44px] items-center gap-3"), true);
+});
+
+test("offerSchema enforces expiry_date >= start_date", () => {
+  const schemas = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "validation", "schemas.ts"),
+    "utf8"
+  );
+  assert.equal(schemas.includes("data.expiry_date >= data.start_date"), true);
+});
+
+test("API upload, DELETE content, and approvals enforce rate limits and UUID/public Directus URLs", () => {
+  const upload = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "upload", "route.ts"),
+    "utf8"
+  );
+  const content = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "content", "route.ts"),
+    "utf8"
+  );
+  const approvals = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "approvals", "route.ts"),
+    "utf8"
+  );
+  assert.equal(upload.includes("checkRateLimit("), true);
+  assert.equal(upload.includes("randomUUID()"), true);
+  assert.equal(upload.includes("publicDirectusUrl"), true);
+  assert.equal(content.includes("admin-delete:"), true);
+  assert.equal(approvals.includes("checkRateLimit("), true);
+});
+
+test("AboutContent has null fallback and next.config.ts includes Content-Security-Policy", () => {
+  const about = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "public", "about-content.tsx"),
+    "utf8"
+  );
+  const nextCfg = fs.readFileSync(
+    path.join(process.cwd(), "next.config.ts"),
+    "utf8"
+  );
+  assert.equal(about.includes("Office profile content is currently being updated."), true);
+  assert.equal(nextCfg.includes("Content-Security-Policy"), true);
+  assert.equal(nextCfg.includes("frame-ancestors 'self'"), true);
 });
 

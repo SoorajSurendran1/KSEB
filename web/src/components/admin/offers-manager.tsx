@@ -33,6 +33,7 @@ export function OffersManager({
   const [startDate, setStartDate] = useState("2026-12-01");
   const [expiryDate, setExpiryDate] = useState("2027-06-30");
   const [externalUrl, setExternalUrl] = useState("");
+  const [listFilter, setListFilter] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -237,12 +238,30 @@ export function OffersManager({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
+      <Card id="records-list">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle>Schemes & Offers ({initialOffers.length})</CardTitle>
+          <Input
+            type="search"
+            value={listFilter}
+            onChange={(e) => setListFilter(e.target.value)}
+            placeholder="Filter schemes..."
+            aria-label="Filter schemes"
+            className="sm:max-w-xs"
+          />
         </CardHeader>
         <CardContent className="space-y-3">
-          {initialOffers.map((o) => (
+          {initialOffers
+            .filter((o) => {
+              const q = listFilter.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                o.title_en.toLowerCase().includes(q) ||
+                o.title_ml.toLowerCase().includes(q) ||
+                o.status.toLowerCase().includes(q)
+              );
+            })
+            .map((o) => (
             <div
               key={o.id}
               className="flex flex-col gap-3 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] p-4 sm:flex-row sm:items-center sm:justify-between"

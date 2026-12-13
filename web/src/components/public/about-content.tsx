@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Compass, Eye, History } from "lucide-react";
+import { Compass, Eye, History, Info } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/components/providers/language-provider";
 import { pickLocalized } from "@/lib/i18n/dictionary";
@@ -20,52 +20,63 @@ export function AboutContent({
 
   return (
     <div className="space-y-8">
-      {page && (
-        <div className="rounded-2xl border border-[#D7E0D9] bg-white p-6 shadow-xs sm:p-8">
-          <div className="max-w-4xl space-y-4 text-base text-[#17231D] leading-relaxed whitespace-pre-line">
-            {pickLocalized(
-              page as unknown as Record<string, unknown>,
-              "body",
-              lang
-            )}
+      {page ? (
+        <>
+          <div className="rounded-2xl border border-[#D7E0D9] bg-white p-6 shadow-xs sm:p-8">
+            <div className="max-w-4xl space-y-4 text-base text-[#17231D] leading-relaxed whitespace-pre-line">
+              {pickLocalized(
+                page as unknown as Record<string, unknown>,
+                "body",
+                lang
+              )}
+            </div>
           </div>
-        </div>
-      )}
 
-      {page && (
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card className="rounded-2xl border-[#BFE0CE] shadow-xs">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[#176B45]">
-                <Compass className="h-5 w-5" aria-hidden="true" />
-                <span>{t.about.missionTitle}</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-base text-[#17231D] leading-relaxed">
-              {pickLocalized(
-                page as unknown as Record<string, unknown>,
-                "mission",
-                lang
-              )}
-            </CardContent>
-          </Card>
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card className="rounded-2xl border-[#BFE0CE] shadow-xs">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-[#176B45]">
+                  <Compass className="h-5 w-5" aria-hidden="true" />
+                  <span>{t.about.missionTitle}</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-base text-[#17231D] leading-relaxed">
+                {pickLocalized(
+                  page as unknown as Record<string, unknown>,
+                  "mission",
+                  lang
+                )}
+              </CardContent>
+            </Card>
 
-          <Card className="rounded-2xl border-[#C0D5E4] shadow-xs">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[#164B70]">
-                <Eye className="h-5 w-5" aria-hidden="true" />
-                <span>{t.about.visionTitle}</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-base text-[#17231D] leading-relaxed">
-              {pickLocalized(
-                page as unknown as Record<string, unknown>,
-                "vision",
-                lang
-              )}
-            </CardContent>
-          </Card>
-        </div>
+            <Card className="rounded-2xl border-[#C0D5E4] shadow-xs">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-[#164B70]">
+                  <Eye className="h-5 w-5" aria-hidden="true" />
+                  <span>{t.about.visionTitle}</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-base text-[#17231D] leading-relaxed">
+                {pickLocalized(
+                  page as unknown as Record<string, unknown>,
+                  "vision",
+                  lang
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </>
+      ) : (
+        <Card className="rounded-2xl border-[#D7E0D9]">
+          <CardContent className="flex items-center gap-3 p-8 text-[#526259]">
+            <Info className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <p>
+              {lang === "ml"
+                ? "ഓഫീസ് വിവരണം ഉടൻ അപ്ഡേറ്റ് ചെയ്യുന്നതാണ്."
+                : "Office profile content is currently being updated."}
+            </p>
+          </CardContent>
+        </Card>
       )}
 
       {photos.length > 0 && (

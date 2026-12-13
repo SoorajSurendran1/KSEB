@@ -140,7 +140,7 @@ export default async function AdminDashboardPage() {
               <span>Recently Updated Content & Audit Trail</span>
               <Link
                 href="/admin/activity-logs"
-                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#176B45] hover:underline lg:min-h-0"
+                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#176B45] hover:underline xl:min-h-0"
               >
                 View All Logs →
               </Link>

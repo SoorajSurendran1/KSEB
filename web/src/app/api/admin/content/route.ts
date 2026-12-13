@@ -169,6 +169,11 @@ export async function DELETE(req: NextRequest) {
   }
   const { user } = auth;
 
+  const rate = checkRateLimit(`admin-delete:${user.id}`, 40, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
+
   const { searchParams } = new URL(req.url);
   const collection = searchParams.get("collection");
   const id = searchParams.get("id");

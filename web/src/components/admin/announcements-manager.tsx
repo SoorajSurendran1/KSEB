@@ -41,6 +41,7 @@ export function AnnouncementsManager({
   const [scheduledFor, setScheduledFor] = useState("");
   const [attachmentUrl, setAttachmentUrl] = useState("");
   const [attachmentName, setAttachmentName] = useState("");
+  const [listFilter, setListFilter] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -347,12 +348,30 @@ export function AnnouncementsManager({
       </Card>
 
       {/* Existing Announcements Table */}
-      <Card>
-        <CardHeader>
+      <Card id="records-list">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle>All Announcements ({initialItems.length})</CardTitle>
+          <Input
+            type="search"
+            value={listFilter}
+            onChange={(e) => setListFilter(e.target.value)}
+            placeholder="Filter announcements..."
+            aria-label="Filter announcements"
+            className="sm:max-w-xs"
+          />
         </CardHeader>
         <CardContent className="space-y-3">
-          {initialItems.map((item) => (
+          {initialItems
+            .filter((item) => {
+              const q = listFilter.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                item.title_en.toLowerCase().includes(q) ||
+                item.title_ml.toLowerCase().includes(q) ||
+                item.category.toLowerCase().includes(q)
+              );
+            })
+            .map((item) => (
             <div
               key={item.id}
               className="flex flex-col gap-3 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] p-4 sm:flex-row sm:items-center sm:justify-between"

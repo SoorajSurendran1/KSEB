@@ -192,7 +192,7 @@ export function UsersManager({
                     onChange={(e) =>
                       handleUpdateUser(u, { role: e.target.value as UserRole })
                     }
-                    className="min-h-[44px] rounded-lg border border-[#D7E0D9] bg-white px-2.5 text-xs font-semibold disabled:opacity-60 lg:min-h-[40px]"
+                    className="min-h-[44px] rounded-lg border border-[#D7E0D9] bg-white px-2.5 text-xs font-semibold disabled:opacity-60 xl:min-h-[40px]"
                   >
                     {ROLES.map((r) => (
                       <option key={r} value={r}>

@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { verifySameOrigin } from "@/lib/auth/csrf";
+import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { requireRole } from "@/lib/auth/session";
 import { getCmsConfig } from "@/lib/cms/config";
 import { recordActivityLog } from "@/lib/cms/client";
@@ -24,6 +26,14 @@ export async function POST(req: NextRequest) {
   ]);
   if ("error" in auth) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const rate = checkRateLimit(`admin-upload:${auth.user.id}`, 20, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Upload rate limit exceeded. Retry in ${rate.retryAfterSec}s.` },
+      { status: 429 }
+    );
   }
 
   const formData = await req.formData().catch(() => null);
@@ -78,7 +88,8 @@ export async function POST(req: NextRequest) {
       );
     }
     const json = (await res.json()) as { data: { id: string } };
-    const url = `${cfg.directusUrl}/assets/${json.data.id}`;
+    const assetBase = cfg.publicDirectusUrl || cfg.directusUrl;
+    const url = `${assetBase}/assets/${json.data.id}`;
     await recordActivityLog({
       actor_id: auth.user.id,
       actor_name: auth.user.name,
@@ -98,7 +109,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Dev fallback writes validated file safely under public/uploads
-  const storedName = `${Date.now()}-${safeName}`;
+  const storedName = `${Date.now()}-${randomUUID().slice(0, 8)}-${safeName}`;
   const uploadsDir = path.join(process.cwd(), "public", "uploads");
   await fs.mkdir(uploadsDir, { recursive: true });
   await fs.writeFile(path.join(uploadsDir, storedName), buffer);

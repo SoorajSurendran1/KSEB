@@ -42,6 +42,7 @@ export function StaffManager({
   const [email, setEmail] = useState("");
   const [displayOrder, setDisplayOrder] = useState(10);
   const [isArchived, setIsArchived] = useState(false);
+  const [listFilter, setListFilter] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -279,12 +280,31 @@ export function StaffManager({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
+      <Card id="records-list">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle>Staff Directory ({initialEmployees.length})</CardTitle>
+          <Input
+            type="search"
+            value={listFilter}
+            onChange={(e) => setListFilter(e.target.value)}
+            placeholder="Filter staff..."
+            aria-label="Filter staff"
+            className="sm:max-w-xs"
+          />
         </CardHeader>
         <CardContent className="space-y-3">
-          {initialEmployees.map((emp) => (
+          {initialEmployees
+            .filter((emp) => {
+              const q = listFilter.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                emp.name_en.toLowerCase().includes(q) ||
+                emp.name_ml.toLowerCase().includes(q) ||
+                emp.designation_en.toLowerCase().includes(q) ||
+                emp.department_en.toLowerCase().includes(q)
+              );
+            })
+            .map((emp) => (
             <div
               key={emp.id}
               className="flex flex-col gap-3 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] p-4 sm:flex-row sm:items-center sm:justify-between"

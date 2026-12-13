@@ -97,34 +97,34 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t.footer.quickLinks}
             </h3>
-            <ul className="space-y-0.5 text-sm text-white/80 lg:space-y-1">
+            <ul className="space-y-0.5 text-sm text-white/80 xl:space-y-1">
               <li>
-                <Link href="/about" className="flex min-h-[44px] items-center hover:text-white lg:min-h-[36px]">
+                <Link href="/about" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
                   {t.nav.about}
                 </Link>
               </li>
               <li>
-                <Link href="/offers" className="flex min-h-[44px] items-center hover:text-white lg:min-h-[36px]">
+                <Link href="/offers" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
                   {t.nav.offers}
                 </Link>
               </li>
               <li>
-                <Link href="/team" className="flex min-h-[44px] items-center hover:text-white lg:min-h-[36px]">
+                <Link href="/team" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
                   {t.nav.team}
                 </Link>
               </li>
               <li>
-                <Link href="/news" className="flex min-h-[44px] items-center hover:text-white lg:min-h-[36px]">
+                <Link href="/news" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
                   {t.nav.news}
                 </Link>
               </li>
               <li>
-                <Link href="/gallery" className="flex min-h-[44px] items-center hover:text-white lg:min-h-[36px]">
+                <Link href="/gallery" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
                   {t.nav.gallery}
                 </Link>
               </li>
               <li>
-                <Link href="/history" className="flex min-h-[44px] items-center hover:text-white lg:min-h-[36px]">
+                <Link href="/history" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
                   {t.nav.history}
                 </Link>
               </li>
@@ -136,13 +136,13 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t.footer.officialLinks}
             </h3>
-            <ul className="space-y-0.5 text-sm text-white/80 lg:space-y-1">
+            <ul className="space-y-0.5 text-sm text-white/80 xl:space-y-1">
               <li>
                 <a
                   href={settings.official_bill_payment_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white lg:min-h-[36px]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white xl:min-h-[36px]"
                 >
                   <span>{t.home.services.billPay}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -153,7 +153,7 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                   href={settings.official_consumer_portal_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white lg:min-h-[36px]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white xl:min-h-[36px]"
                 >
                   <span>{t.home.services.newConnection}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                   href={settings.official_complaint_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white lg:min-h-[36px]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white xl:min-h-[36px]"
                 >
                   <span>{t.home.services.complaint}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -189,7 +189,7 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                   {splitPhoneNumbers(settings.phone_primary).map((num, idx) => (
                     <React.Fragment key={num}>
                       {idx > 0 && <span aria-hidden="true">/</span>}
-                      <a href={toTelHref(num)} className="inline-flex min-h-[44px] items-center hover:text-[var(--kseb-sage)] lg:min-h-0">
+                      <a href={toTelHref(num)} className="inline-flex min-h-[44px] items-center hover:text-[var(--kseb-sage)] xl:min-h-0">
                         {num}
                       </a>
                     </React.Fragment>
@@ -200,14 +200,14 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                 <ShieldAlert className="h-4 w-4 shrink-0 text-[#E8B84A]" aria-hidden="true" />
                 <a
                   href={toTelHref(settings.phone_emergency.split("/")[0].trim())}
-                  className="inline-flex min-h-[44px] items-center font-semibold text-[#E8B84A] hover:underline lg:min-h-0"
+                  className="inline-flex min-h-[44px] items-center font-semibold text-[#E8B84A] hover:underline xl:min-h-0"
                 >
                   {t.site.emergencyLabel}: {settings.phone_emergency}
                 </a>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 shrink-0 text-[var(--kseb-sage)]" aria-hidden="true" />
-                <a href={`mailto:${settings.email}`} className="inline-flex min-h-[44px] items-center break-all hover:text-[var(--kseb-sage)] lg:min-h-0">
+                <a href={`mailto:${settings.email}`} className="inline-flex min-h-[44px] items-center break-all hover:text-[var(--kseb-sage)] xl:min-h-0">
                   {settings.email}
                 </a>
               </li>
@@ -222,7 +222,7 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
             </p>
             <Link
               href="/admin/login"
-              className="inline-flex min-h-[44px] items-center px-2 hover:text-white lg:min-h-[36px]"
+              className="inline-flex min-h-[44px] items-center px-2 hover:text-white xl:min-h-[36px]"
             >
               {t.nav.adminPortal}
             </Link>
