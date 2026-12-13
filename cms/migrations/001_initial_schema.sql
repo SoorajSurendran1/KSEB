@@ -26,10 +26,12 @@ CREATE TABLE IF NOT EXISTS permissions (
 
 CREATE TABLE IF NOT EXISTS portal_users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  role_id UUID NOT NULL REFERENCES roles(id) ON DELETE RESTRICT,
+  role_id UUID REFERENCES roles(id) ON DELETE SET NULL,
+  role VARCHAR(32) NOT NULL DEFAULT 'EDITOR' CHECK (role IN ('SUPER_ADMIN', 'EDITOR', 'APPROVER', 'MEDIA_MANAGER')),
+  directus_user_id UUID,
   name VARCHAR(150) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
+  password_hash TEXT NOT NULL DEFAULT '',
   mfa_enabled BOOLEAN NOT NULL DEFAULT FALSE,
   mfa_secret_encrypted TEXT,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -39,8 +41,9 @@ CREATE TABLE IF NOT EXISTS portal_users (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_portal_users_role ON portal_users(role_id);
-CREATE INDEX idx_portal_users_email ON portal_users(email) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_portal_users_role ON portal_users(role_id);
+CREATE INDEX IF NOT EXISTS idx_portal_users_role_code ON portal_users(role);
+CREATE INDEX IF NOT EXISTS idx_portal_users_email ON portal_users(email) WHERE deleted_at IS NULL;
 
 -- ============================================================
 -- 2. Office Settings & Static Pages
@@ -82,7 +85,7 @@ CREATE TABLE IF NOT EXISTS pages (
   vision_en TEXT,
   banner_image_url TEXT,
   status VARCHAR(24) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'pending_approval', 'approved', 'published', 'rejected', 'archived')),
-  updated_by UUID REFERENCES portal_users(id),
+  updated_by UUID,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -98,7 +101,7 @@ CREATE TABLE IF NOT EXISTS documents (
   file_name VARCHAR(255) NOT NULL,
   mime_type VARCHAR(120) NOT NULL DEFAULT 'application/pdf',
   file_size_bytes BIGINT NOT NULL DEFAULT 0,
-  uploaded_by UUID REFERENCES portal_users(id),
+  uploaded_by UUID,
   deleted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -122,14 +125,16 @@ CREATE TABLE IF NOT EXISTS announcements (
   scheduled_for TIMESTAMPTZ,
   expires_at TIMESTAMPTZ,
   document_id UUID REFERENCES documents(id) ON DELETE SET NULL,
+  attachment_url TEXT,
+  attachment_name VARCHAR(255),
   status VARCHAR(24) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'pending_approval', 'approved', 'published', 'rejected', 'archived')),
-  created_by UUID REFERENCES portal_users(id),
+  created_by UUID,
   deleted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_announcements_status_pub ON announcements(status, published_at DESC) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_announcements_status_pub ON announcements(status, published_at DESC) WHERE deleted_at IS NULL;
 
 CREATE TABLE IF NOT EXISTS offers (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -143,17 +148,19 @@ CREATE TABLE IF NOT EXISTS offers (
   procedure_en TEXT NOT NULL,
   featured_image_url TEXT,
   document_id UUID REFERENCES documents(id) ON DELETE SET NULL,
+  document_url TEXT,
+  document_name VARCHAR(255),
   external_url TEXT,
   start_date DATE NOT NULL,
   expiry_date DATE NOT NULL,
   status VARCHAR(24) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'pending_approval', 'approved', 'published', 'rejected', 'archived')),
-  created_by UUID REFERENCES portal_users(id),
+  created_by UUID,
   deleted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_offers_dates ON offers(status, start_date, expiry_date) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_offers_dates ON offers(status, start_date, expiry_date) WHERE deleted_at IS NULL;
 
 -- ============================================================
 -- 5. Staff Hierarchy (Departments, Designations, Employees)
@@ -178,8 +185,13 @@ CREATE TABLE IF NOT EXISTS employees (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name_ml TEXT NOT NULL,
   name_en TEXT NOT NULL,
-  designation_id UUID NOT NULL REFERENCES staff_designations(id) ON DELETE RESTRICT,
-  department_id UUID NOT NULL REFERENCES departments(id) ON DELETE RESTRICT,
+  designation_id UUID REFERENCES staff_designations(id) ON DELETE SET NULL,
+  designation_ml TEXT NOT NULL DEFAULT '',
+  designation_en TEXT NOT NULL DEFAULT '',
+  hierarchy_level INT NOT NULL DEFAULT 10,
+  department_id UUID REFERENCES departments(id) ON DELETE SET NULL,
+  department_ml TEXT NOT NULL DEFAULT '',
+  department_en TEXT NOT NULL DEFAULT '',
   responsibilities_ml TEXT NOT NULL,
   responsibilities_en TEXT NOT NULL,
   photo_url TEXT,
@@ -190,12 +202,13 @@ CREATE TABLE IF NOT EXISTS employees (
   transfer_note_ml TEXT,
   transfer_note_en TEXT,
   status VARCHAR(24) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'pending_approval', 'approved', 'published', 'rejected', 'archived')),
+  created_by UUID,
   deleted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_employees_hierarchy ON employees(is_archived, display_order) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_employees_hierarchy ON employees(is_archived, hierarchy_level, display_order) WHERE deleted_at IS NULL;
 
 -- ============================================================
 -- 6. Gallery (Categories, Media Assets, Videos)
@@ -211,7 +224,9 @@ CREATE TABLE IF NOT EXISTS gallery_categories (
 
 CREATE TABLE IF NOT EXISTS media_assets (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  category_id UUID NOT NULL REFERENCES gallery_categories(id) ON DELETE RESTRICT,
+  category_id UUID REFERENCES gallery_categories(id) ON DELETE SET NULL,
+  category_ml TEXT NOT NULL DEFAULT '',
+  category_en TEXT NOT NULL DEFAULT '',
   title_ml TEXT NOT NULL,
   title_en TEXT NOT NULL,
   description_ml TEXT,
@@ -220,12 +235,13 @@ CREATE TABLE IF NOT EXISTS media_assets (
   alt_en TEXT NOT NULL,
   file_url TEXT NOT NULL,
   thumbnail_url TEXT NOT NULL,
-  mime_type VARCHAR(100) NOT NULL,
-  file_size_bytes BIGINT NOT NULL,
+  mime_type VARCHAR(100) NOT NULL DEFAULT 'image/jpeg',
+  file_size_bytes BIGINT NOT NULL DEFAULT 0,
   width INT NOT NULL DEFAULT 0,
   height INT NOT NULL DEFAULT 0,
   status VARCHAR(24) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'pending_approval', 'approved', 'published', 'rejected', 'archived')),
-  uploaded_by UUID REFERENCES portal_users(id),
+  created_by UUID,
+  uploaded_by UUID,
   deleted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -233,7 +249,9 @@ CREATE TABLE IF NOT EXISTS media_assets (
 
 CREATE TABLE IF NOT EXISTS videos (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  category_id UUID NOT NULL REFERENCES gallery_categories(id) ON DELETE RESTRICT,
+  category_id UUID REFERENCES gallery_categories(id) ON DELETE SET NULL,
+  category_ml TEXT NOT NULL DEFAULT '',
+  category_en TEXT NOT NULL DEFAULT '',
   title_ml TEXT NOT NULL,
   title_en TEXT NOT NULL,
   description_ml TEXT,
@@ -242,7 +260,8 @@ CREATE TABLE IF NOT EXISTS videos (
   thumbnail_url TEXT NOT NULL,
   duration_label VARCHAR(16) NOT NULL DEFAULT '00:00',
   status VARCHAR(24) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'pending_approval', 'approved', 'published', 'rejected', 'archived')),
-  uploaded_by UUID REFERENCES portal_users(id),
+  created_by UUID,
+  uploaded_by UUID,
   deleted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -263,6 +282,7 @@ CREATE TABLE IF NOT EXISTS history_milestones (
   photo_url TEXT,
   sort_order INT NOT NULL DEFAULT 10,
   status VARCHAR(24) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'pending_approval', 'approved', 'published', 'rejected', 'archived')),
+  created_by UUID,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -286,19 +306,22 @@ CREATE TABLE IF NOT EXISTS approval_requests (
   entity_type VARCHAR(40) NOT NULL,
   entity_id UUID NOT NULL,
   entity_title TEXT NOT NULL,
-  requested_by UUID NOT NULL REFERENCES portal_users(id),
-  reviewed_by UUID REFERENCES portal_users(id),
+  requested_by UUID NOT NULL,
+  requested_by_name VARCHAR(150) NOT NULL DEFAULT '',
+  reviewed_by UUID,
+  reviewed_by_name VARCHAR(150),
   status VARCHAR(24) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
   review_notes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   reviewed_at TIMESTAMPTZ
 );
 
-CREATE INDEX idx_approval_requests_status ON approval_requests(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_approval_requests_status ON approval_requests(status, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS activity_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  actor_id UUID REFERENCES portal_users(id),
+  actor_id UUID,
   actor_name VARCHAR(150) NOT NULL,
   actor_role VARCHAR(32) NOT NULL,
   action VARCHAR(64) NOT NULL,
@@ -309,4 +332,4 @@ CREATE TABLE IF NOT EXISTS activity_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_activity_logs_created ON activity_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_created ON activity_logs(created_at DESC);

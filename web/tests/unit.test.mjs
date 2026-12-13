@@ -357,3 +357,75 @@ test("Unused 992KB kumbazha-hero-bg.jpg is removed and subpages define descripti
   assert.equal(offersPage.includes("description: t.offers.subtitle"), true);
 });
 
+test("StatusBanner checks explicit feedback.kind without fragile regex matching", () => {
+  const banner = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "status-banner.tsx"),
+    "utf8"
+  );
+  assert.equal(banner.includes('message.kind === "error"'), true);
+  assert.equal(banner.includes("ERROR_PATTERN"), false);
+});
+
+test("Admin managers reset editingId when deleted and Settings/Pages sync refreshed props", () => {
+  const offersMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "offers-manager.tsx"),
+    "utf8"
+  );
+  const settingsMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "settings-manager.tsx"),
+    "utf8"
+  );
+  const pagesMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "pages-manager.tsx"),
+    "utf8"
+  );
+  const logsPage = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "admin", "(protected)", "activity-logs", "page.tsx"),
+    "utf8"
+  );
+  assert.equal(offersMgr.includes("if (editingId === id) reset()"), true);
+  assert.equal(settingsMgr.includes("setForm(initialSettings)"), true);
+  assert.equal(pagesMgr.includes("useEffect("), true);
+  assert.equal(logsPage.includes("ActivityLogsBrowser"), true);
+});
+
+test("Production deployment assets, standalone config, health endpoint, and Directus user/schema sync exist", () => {
+  const nextCfg = fs.readFileSync(
+    path.join(process.cwd(), "next.config.ts"),
+    "utf8"
+  );
+  const client = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "cms", "client.ts"),
+    "utf8"
+  );
+  const usersRoute = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "users", "route.ts"),
+    "utf8"
+  );
+  const loginRoute = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "auth", "login", "route.ts"),
+    "utf8"
+  );
+  const migration002 = fs.readFileSync(
+    path.join(process.cwd(), "..", "cms", "migrations", "002_align_portal_schema.sql"),
+    "utf8"
+  );
+
+  assert.equal(nextCfg.includes('output: "standalone"'), true);
+  assert.equal(fs.existsSync(path.join(process.cwd(), "Dockerfile")), true);
+  assert.equal(fs.existsSync(path.join(process.cwd(), ".dockerignore")), true);
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), "src", "app", "api", "health", "route.ts")),
+    true
+  );
+  assert.equal(client.includes("res.status === 204"), true);
+  assert.equal(client.includes("export async function upsertPortalUser"), true);
+  assert.equal(client.includes("export async function syncLoginToPortalUser"), true);
+  assert.equal(usersRoute.includes("upsertPortalUser"), true);
+  assert.equal(loginRoute.includes("syncLoginToPortalUser"), true);
+  assert.equal(migration002.includes("attachment_url"), true);
+  assert.equal(migration002.includes("document_url"), true);
+  assert.equal(migration002.includes("hierarchy_level"), true);
+  assert.equal(migration002.includes("requested_by_name"), true);
+});
+

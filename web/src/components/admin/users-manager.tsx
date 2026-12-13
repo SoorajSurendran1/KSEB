@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, ShieldCheck } from "lucide-react";
-import { StatusBanner } from "@/components/admin/status-banner";
+import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,10 +22,11 @@ export function UsersManager({
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("EDITOR");
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<FeedbackState>(null);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,6 +39,7 @@ export function UsersManager({
         body: JSON.stringify({
           name,
           email,
+          ...(password ? { password } : {}),
           role,
           mfa_enabled: mfaEnabled,
           is_active: true,
@@ -45,17 +47,18 @@ export function UsersManager({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setMsg(json.error || "Failed to add user");
+        setMsg({ text: json.error || "Failed to add user", kind: "error" });
         return;
       }
       setName("");
       setEmail("");
+      setPassword("");
       setRole("EDITOR");
       setMfaEnabled(false);
-      setMsg("Portal user added.");
+      setMsg({ text: "Portal user added.", kind: "success" });
       router.refresh();
     } catch {
-      setMsg("Network error. Failed to add portal user.");
+      setMsg({ text: "Network error. Failed to add portal user.", kind: "error" });
     } finally {
       setBusyId(null);
     }
@@ -82,13 +85,13 @@ export function UsersManager({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setMsg(json.error || "Update failed");
+        setMsg({ text: json.error || "Update failed", kind: "error" });
         return;
       }
-      setMsg(`Updated ${u.email}.`);
+      setMsg({ text: `Updated ${u.email}.`, kind: "success" });
       router.refresh();
     } catch {
-      setMsg("Network error. Failed to update user.");
+      setMsg({ text: "Network error. Failed to update user.", kind: "error" });
     } finally {
       setBusyId(null);
     }
@@ -106,7 +109,7 @@ export function UsersManager({
         <CardContent>
           <form onSubmit={handleCreate} className="space-y-4">
             <StatusBanner message={msg} />
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1">
                 <label className="block text-xs font-semibold">Full Name</label>
                 <Input
@@ -124,6 +127,18 @@ export function UsersManager({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="staff@kseb.local"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold">
+                  Initial Password (8+ chars for Directus)
+                </label>
+                <Input
+                  type="password"
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Optional in demo mode"
                 />
               </div>
               <div className="space-y-1">

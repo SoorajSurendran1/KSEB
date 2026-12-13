@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { BilingualField } from "@/components/admin/bilingual-field";
-import { StatusBanner } from "@/components/admin/status-banner";
+import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -21,8 +21,12 @@ export function SettingsManager({
   const isSuperAdmin = userRole === "SUPER_ADMIN";
 
   const [form, setForm] = useState(initialSettings);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setForm(initialSettings);
+  }, [initialSettings]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,15 +41,15 @@ export function SettingsManager({
           data: form,
         }),
       });
-      const json = (await res.json()) as { error?: string };
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setMsg(json.error || "Update failed");
+        setMsg({ text: json.error || "Update failed", kind: "error" });
         return;
       }
-      setMsg("Office settings updated.");
+      setMsg({ text: "Office settings updated.", kind: "success" });
       router.refresh();
     } catch {
-      setMsg("Network error. Failed to update office settings.");
+      setMsg({ text: "Network error. Failed to update office settings.", kind: "error" });
     } finally {
       setSaving(false);
     }

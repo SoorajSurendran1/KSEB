@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2, Upload } from "lucide-react";
 import { submitApprovalRequest, toLocalDateTimeInput } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
-import { StatusBanner } from "@/components/admin/status-banner";
+import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,7 +44,7 @@ export function AnnouncementsManager({
   const [attachmentUrl, setAttachmentUrl] = useState("");
   const [attachmentName, setAttachmentName] = useState("");
   const [listFilter, setListFilter] = useState("");
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
 
   const resetForm = () => {
@@ -96,14 +96,14 @@ export function AnnouncementsManager({
         error?: string;
       };
       if (!res.ok) {
-        setStatusMessage(json.error || "Upload failed");
+        setStatusMessage({ text: json.error || "Upload failed", kind: "error" });
         return;
       }
       setAttachmentUrl(json.url || "");
       setAttachmentName(json.fileName || file.name);
-      setStatusMessage("PDF/File validated and attached.");
+      setStatusMessage({ text: "PDF/File validated and attached.", kind: "success" });
     } catch {
-      setStatusMessage("Network error. Failed to upload file.");
+      setStatusMessage({ text: "Network error. Failed to upload file.", kind: "error" });
     }
   };
 
@@ -136,9 +136,9 @@ export function AnnouncementsManager({
           },
         }),
       });
-      const json = (await res.json()) as { data?: Announcement; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { data?: Announcement; error?: string };
       if (!res.ok) {
-        setStatusMessage(json.error || "Failed to save");
+        setStatusMessage({ text: json.error || "Failed to save", kind: "error" });
         return;
       }
 
@@ -149,17 +149,17 @@ export function AnnouncementsManager({
           entity_title: titleEn || titleMl,
         });
         if (!apr.ok) {
-          setStatusMessage(apr.error);
+          setStatusMessage({ text: apr.error, kind: "error" });
           router.refresh();
           return;
         }
       }
 
       resetForm();
-      setStatusMessage("Saved successfully.");
+      setStatusMessage({ text: "Saved successfully.", kind: "success" });
       router.refresh();
     } catch {
-      setStatusMessage("Network error. Failed to save announcement.");
+      setStatusMessage({ text: "Network error. Failed to save announcement.", kind: "error" });
     } finally {
       setSaving(false);
     }
@@ -175,13 +175,15 @@ export function AnnouncementsManager({
         { method: "DELETE" }
       );
       if (res.ok) {
+        if (editingId === id) resetForm();
+        setStatusMessage({ text: "Announcement deleted.", kind: "success" });
         router.refresh();
       } else {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        setStatusMessage(json.error || "Delete failed");
+        setStatusMessage({ text: json.error || "Delete failed", kind: "error" });
       }
     } catch {
-      setStatusMessage("Network error. Failed to delete announcement.");
+      setStatusMessage({ text: "Network error. Failed to delete announcement.", kind: "error" });
     }
   };
 
@@ -189,13 +191,21 @@ export function AnnouncementsManager({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between">
+          <CardTitle className="flex flex-wrap items-center justify-between gap-2">
             <span>{editingId ? "Edit Announcement" : "Create Announcement"}</span>
-            {editingId && (
-              <Button type="button" variant="outline" size="sm" onClick={resetForm}>
-                New Announcement
-              </Button>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="#records-list"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#D7E0D9] px-3 text-xs font-semibold text-[#164B70] hover:bg-[#E7EFF5] xl:min-h-[38px]"
+              >
+                View List ({initialItems.length})
+              </a>
+              {editingId && (
+                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
+                  New Announcement
+                </Button>
+              )}
+            </div>
           </CardTitle>
         </CardHeader>
         <CardContent>

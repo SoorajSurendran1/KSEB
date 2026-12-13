@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Archive, Plus, Send, Trash2 } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
-import { StatusBanner } from "@/components/admin/status-banner";
+import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,7 +45,7 @@ export function StaffManager({
   const [displayOrder, setDisplayOrder] = useState(10);
   const [isArchived, setIsArchived] = useState(false);
   const [listFilter, setListFilter] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
 
   const resetForm = () => {
@@ -112,9 +112,9 @@ export function StaffManager({
         }),
       });
 
-      const json = (await res.json()) as { data?: Employee; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { data?: Employee; error?: string };
       if (!res.ok) {
-        setMsg(json.error || "Save failed");
+        setMsg({ text: json.error || "Save failed", kind: "error" });
         return;
       }
 
@@ -125,17 +125,17 @@ export function StaffManager({
           entity_title: nameEn || nameMl,
         });
         if (!apr.ok) {
-          setMsg(apr.error);
+          setMsg({ text: apr.error, kind: "error" });
           router.refresh();
           return;
         }
       }
 
       resetForm();
-      setMsg("Staff record saved.");
+      setMsg({ text: "Staff record saved.", kind: "success" });
       router.refresh();
     } catch {
-      setMsg("Network error. Failed to save staff record.");
+      setMsg({ text: "Network error. Failed to save staff record.", kind: "error" });
     } finally {
       setSaving(false);
     }
@@ -151,13 +151,15 @@ export function StaffManager({
         { method: "DELETE" }
       );
       if (res.ok) {
+        if (editingId === id) resetForm();
+        setMsg({ text: "Staff record removed.", kind: "success" });
         router.refresh();
       } else {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        setMsg(json.error || "Delete failed");
+        setMsg({ text: json.error || "Delete failed", kind: "error" });
       }
     } catch {
-      setMsg("Network error. Failed to delete staff record.");
+      setMsg({ text: "Network error. Failed to delete staff record.", kind: "error" });
     }
   };
 
@@ -165,13 +167,21 @@ export function StaffManager({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between gap-2">
+          <CardTitle className="flex flex-wrap items-center justify-between gap-2">
             <span>{editingId ? "Edit Staff Profile" : "Add Staff Member"}</span>
-            {editingId && (
-              <Button type="button" size="sm" variant="outline" onClick={resetForm}>
-                New Staff
-              </Button>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="#records-list"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#D7E0D9] px-3 text-xs font-semibold text-[#164B70] hover:bg-[#E7EFF5] xl:min-h-[38px]"
+              >
+                View List ({initialEmployees.length})
+              </a>
+              {editingId && (
+                <Button type="button" size="sm" variant="outline" onClick={resetForm}>
+                  New Staff
+                </Button>
+              )}
+            </div>
           </CardTitle>
         </CardHeader>
         <CardContent>

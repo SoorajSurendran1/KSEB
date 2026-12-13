@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2, Upload } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
-import { StatusBanner } from "@/components/admin/status-banner";
+import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +38,9 @@ export function PhotoGalleryManager({
   const [descMl, setDescMl] = useState("");
   const [descEn, setDescEn] = useState("");
   const [fileUrl, setFileUrl] = useState("/images/gallery-substation.svg");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [mimeType, setMimeType] = useState("image/svg+xml");
+  const [sizeBytes, setSizeBytes] = useState(0);
+  const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
 
   const resetForm = () => {
@@ -49,6 +51,8 @@ export function PhotoGalleryManager({
     setDescMl("");
     setDescEn("");
     setFileUrl("/images/gallery-substation.svg");
+    setMimeType("image/svg+xml");
+    setSizeBytes(0);
   };
 
   const loadForEdit = (p: MediaAsset) => {
@@ -59,6 +63,8 @@ export function PhotoGalleryManager({
     setDescMl(p.description_ml);
     setDescEn(p.description_en);
     setFileUrl(p.file_url);
+    setMimeType(p.mime_type || "image/jpeg");
+    setSizeBytes(p.file_size_bytes || 0);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -70,15 +76,22 @@ export function PhotoGalleryManager({
     fd.append("file", file);
     try {
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      const json = (await res.json().catch(() => ({}))) as {
+        url?: string;
+        mimeType?: string;
+        sizeBytes?: number;
+        error?: string;
+      };
       if (!res.ok) {
-        setMsg(json.error || "Upload failed");
+        setMsg({ text: json.error || "Upload failed", kind: "error" });
         return;
       }
       setFileUrl(json.url || fileUrl);
-      setMsg("Image validated and uploaded.");
+      if (json.mimeType) setMimeType(json.mimeType);
+      if (typeof json.sizeBytes === "number") setSizeBytes(json.sizeBytes);
+      setMsg({ text: "Image validated and uploaded.", kind: "success" });
     } catch {
-      setMsg("Network error. Failed to upload image.");
+      setMsg({ text: "Network error. Failed to upload image.", kind: "error" });
     }
   };
 
@@ -106,13 +119,15 @@ export function PhotoGalleryManager({
             alt_en: titleEn,
             file_url: fileUrl,
             thumbnail_url: fileUrl,
+            mime_type: mimeType,
+            file_size_bytes: sizeBytes,
             status,
           },
         }),
       });
-      const json = (await res.json()) as { data?: MediaAsset; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { data?: MediaAsset; error?: string };
       if (!res.ok) {
-        setMsg(json.error || "Save failed");
+        setMsg({ text: json.error || "Save failed", kind: "error" });
         return;
       }
       if (status === "pending_approval" && json.data) {
@@ -122,16 +137,16 @@ export function PhotoGalleryManager({
           entity_title: titleEn || titleMl,
         });
         if (!apr.ok) {
-          setMsg(apr.error);
+          setMsg({ text: apr.error, kind: "error" });
           router.refresh();
           return;
         }
       }
       resetForm();
-      setMsg("Photo asset saved.");
+      setMsg({ text: "Photo asset saved.", kind: "success" });
       router.refresh();
     } catch {
-      setMsg("Network error. Failed to save photo asset.");
+      setMsg({ text: "Network error. Failed to save photo asset.", kind: "error" });
     } finally {
       setSaving(false);
     }
@@ -147,13 +162,15 @@ export function PhotoGalleryManager({
         { method: "DELETE" }
       );
       if (res.ok) {
+        if (editingId === id) resetForm();
+        setMsg({ text: "Photo asset removed.", kind: "success" });
         router.refresh();
       } else {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        setMsg(json.error || "Delete failed");
+        setMsg({ text: json.error || "Delete failed", kind: "error" });
       }
     } catch {
-      setMsg("Network error. Failed to delete photo asset.");
+      setMsg({ text: "Network error. Failed to delete photo asset.", kind: "error" });
     }
   };
 
@@ -305,7 +322,7 @@ export function VideoGalleryManager({
   const [descEn, setDescEn] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [duration, setDuration] = useState("03:30");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
 
   const resetForm = () => {
@@ -364,9 +381,9 @@ export function VideoGalleryManager({
           },
         }),
       });
-      const json = (await res.json()) as { data?: VideoItem; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { data?: VideoItem; error?: string };
       if (!res.ok) {
-        setMsg(json.error || "Save failed");
+        setMsg({ text: json.error || "Save failed", kind: "error" });
         return;
       }
       if (status === "pending_approval" && json.data) {
@@ -376,16 +393,16 @@ export function VideoGalleryManager({
           entity_title: titleEn || titleMl,
         });
         if (!apr.ok) {
-          setMsg(apr.error);
+          setMsg({ text: apr.error, kind: "error" });
           router.refresh();
           return;
         }
       }
       resetForm();
-      setMsg("Video item saved.");
+      setMsg({ text: "Video item saved.", kind: "success" });
       router.refresh();
     } catch {
-      setMsg("Network error. Failed to save video item.");
+      setMsg({ text: "Network error. Failed to save video item.", kind: "error" });
     } finally {
       setSaving(false);
     }
@@ -401,13 +418,15 @@ export function VideoGalleryManager({
         { method: "DELETE" }
       );
       if (res.ok) {
+        if (editingId === id) resetForm();
+        setMsg({ text: "Video item removed.", kind: "success" });
         router.refresh();
       } else {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        setMsg(json.error || "Delete failed");
+        setMsg({ text: json.error || "Delete failed", kind: "error" });
       }
     } catch {
-      setMsg("Network error. Failed to delete video item.");
+      setMsg({ text: "Network error. Failed to delete video item.", kind: "error" });
     }
   };
 

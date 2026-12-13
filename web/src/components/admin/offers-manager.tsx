@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2 } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
-import { StatusBanner } from "@/components/admin/status-banner";
+import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,7 +36,7 @@ export function OffersManager({
   const [expiryDate, setExpiryDate] = useState("2027-06-30");
   const [externalUrl, setExternalUrl] = useState("");
   const [listFilter, setListFilter] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
 
   const reset = () => {
@@ -71,7 +71,7 @@ export function OffersManager({
   const saveOffer = async (targetStatus: ContentStatus) => {
     if (formRef.current && !formRef.current.reportValidity()) return;
     if (expiryDate < startDate) {
-      setMsg("Error: Expiry date must be on or after start date.");
+      setMsg({ text: "Error: Expiry date must be on or after start date.", kind: "error" });
       return;
     }
     setSaving(true);
@@ -99,9 +99,9 @@ export function OffersManager({
           },
         }),
       });
-      const json = (await res.json()) as { data?: Offer; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { data?: Offer; error?: string };
       if (!res.ok) {
-        setMsg(json.error || "Save failed");
+        setMsg({ text: json.error || "Save failed", kind: "error" });
         return;
       }
       if (targetStatus === "pending_approval" && json.data) {
@@ -111,16 +111,16 @@ export function OffersManager({
           entity_title: titleEn || titleMl,
         });
         if (!apr.ok) {
-          setMsg(apr.error);
+          setMsg({ text: apr.error, kind: "error" });
           router.refresh();
           return;
         }
       }
       reset();
-      setMsg("Scheme saved successfully.");
+      setMsg({ text: "Scheme saved successfully.", kind: "success" });
       router.refresh();
     } catch {
-      setMsg("Network error. Failed to save scheme.");
+      setMsg({ text: "Network error. Failed to save scheme.", kind: "error" });
     } finally {
       setSaving(false);
     }
@@ -136,13 +136,15 @@ export function OffersManager({
         { method: "DELETE" }
       );
       if (res.ok) {
+        if (editingId === id) reset();
+        setMsg({ text: "Scheme deleted.", kind: "success" });
         router.refresh();
       } else {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        setMsg(json.error || "Delete failed");
+        setMsg({ text: json.error || "Delete failed", kind: "error" });
       }
     } catch {
-      setMsg("Network error. Failed to delete scheme.");
+      setMsg({ text: "Network error. Failed to delete scheme.", kind: "error" });
     }
   };
 
@@ -150,13 +152,21 @@ export function OffersManager({
     <div className="space-y-6 overflow-x-hidden">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between gap-2">
+          <CardTitle className="flex flex-wrap items-center justify-between gap-2">
             <span>{editingId ? "Edit Scheme / Offer" : "Add Scheme / Offer"}</span>
-            {editingId && (
-              <Button type="button" size="sm" variant="outline" onClick={reset}>
-                New Scheme
-              </Button>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="#records-list"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#D7E0D9] px-3 text-xs font-semibold text-[#164B70] hover:bg-[#E7EFF5] xl:min-h-[38px]"
+              >
+                View List ({initialOffers.length})
+              </a>
+              {editingId && (
+                <Button type="button" size="sm" variant="outline" onClick={reset}>
+                  New Scheme
+                </Button>
+              )}
+            </div>
           </CardTitle>
         </CardHeader>
         <CardContent>

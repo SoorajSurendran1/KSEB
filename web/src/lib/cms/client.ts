@@ -114,7 +114,15 @@ async function directusRequest<T>(
     throw new Error(`Directus API error ${res.status}: ${body}`);
   }
 
-  const json = (await res.json()) as { data: T };
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
+  const text = await res.text();
+  if (!text) {
+    return undefined as T;
+  }
+  const json = JSON.parse(text) as { data: T };
   return json.data;
 }
 
@@ -584,6 +592,14 @@ export async function deleteEntity(
     return;
   }
 
+  if (collection === "media_assets" || collection === "videos") {
+    await directusRequest(`/items/${collection}/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ deleted_at: new Date().toISOString() }),
+    });
+    return;
+  }
+
   await directusRequest(`/items/${collection}/${id}`, { method: "DELETE" });
 }
 
@@ -704,4 +720,191 @@ export async function reviewApprovalRequest(params: {
   } as Record<string, unknown> & { id: string });
 
   return updated;
+}
+
+// ============================================================
+// DIRECTUS USER & ROLE SYNCHRONIZATION
+// ============================================================
+
+async function findOrCreateDirectusRoleId(role: UserRole): Promise<string | null> {
+  const roles = await directusRequest<Array<{ id: string; name: string }>>(
+    "/roles?fields=id,name"
+  ).catch(() => []);
+  const match = roles.find((r) => {
+    const upper = r.name.toUpperCase();
+    if (role === "SUPER_ADMIN") {
+      return upper === "ADMINISTRATOR" || upper === "SUPER_ADMIN";
+    }
+    return upper === role;
+  });
+  if (match) return match.id;
+
+  const created = await directusRequest<{ id: string }>("/roles", {
+    method: "POST",
+    body: JSON.stringify({
+      name: role,
+      description: `KSEB Portal ${role} role`,
+    }),
+  }).catch(() => null);
+  return created?.id ?? null;
+}
+
+async function findPortalRoleId(role: UserRole): Promise<string | null> {
+  const rows = await directusRequest<Array<{ id: string }>>(
+    `/items/roles?filter[code][_eq]=${encodeURIComponent(role)}&limit=1`
+  ).catch(() => []);
+  return rows[0]?.id ?? null;
+}
+
+export async function upsertPortalUser(payload: {
+  id?: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  password?: string;
+  mfa_enabled: boolean;
+  is_active: boolean;
+}): Promise<AdminUser> {
+  const cfg = getCmsConfig();
+  if (cfg.useDevFallback) {
+    return createOrUpdateEntity<AdminUser>("portal_users", {
+      ...(payload.id ? { id: payload.id } : {}),
+      name: payload.name,
+      email: payload.email,
+      role: payload.role,
+      mfa_enabled: payload.mfa_enabled,
+      is_active: payload.is_active,
+      last_login_at: null,
+    });
+  }
+
+  const [directusRoleId, portalRoleId] = await Promise.all([
+    findOrCreateDirectusRoleId(payload.role),
+    findPortalRoleId(payload.role),
+  ]);
+  const directusStatus = payload.is_active ? "active" : "suspended";
+
+  if (payload.id) {
+    const existing = await directusRequest<
+      AdminUser & { directus_user_id?: string | null }
+    >(`/items/portal_users/${payload.id}`).catch(() => null);
+    const directusUserId = existing?.directus_user_id || payload.id;
+
+    await directusRequest(`/users/${directusUserId}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        first_name: payload.name,
+        email: payload.email,
+        ...(directusRoleId ? { role: directusRoleId } : {}),
+        status: directusStatus,
+        ...(payload.password ? { password: payload.password } : {}),
+      }),
+    }).catch(() => undefined);
+
+    return directusRequest<AdminUser>(`/items/portal_users/${payload.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        name: payload.name,
+        email: payload.email,
+        role: payload.role,
+        ...(portalRoleId ? { role_id: portalRoleId } : {}),
+        mfa_enabled: payload.mfa_enabled,
+        is_active: payload.is_active,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+  }
+
+  const existingDirectusUsers = await directusRequest<Array<{ id: string }>>(
+    `/users?filter[email][_eq]=${encodeURIComponent(payload.email)}&fields=id&limit=1`
+  ).catch(() => []);
+
+  let directusUserId = existingDirectusUsers[0]?.id;
+  if (!directusUserId) {
+    if (!payload.password || payload.password.length < 8) {
+      throw new Error(
+        "Initial password (minimum 8 characters) is required when creating a Directus user."
+      );
+    }
+    const createdDirectusUser = await directusRequest<{ id: string }>("/users", {
+      method: "POST",
+      body: JSON.stringify({
+        first_name: payload.name,
+        email: payload.email,
+        password: payload.password,
+        ...(directusRoleId ? { role: directusRoleId } : {}),
+        status: directusStatus,
+      }),
+    });
+    directusUserId = createdDirectusUser.id;
+  }
+
+  return directusRequest<AdminUser>("/items/portal_users", {
+    method: "POST",
+    body: JSON.stringify({
+      id: directusUserId,
+      directus_user_id: directusUserId,
+      ...(portalRoleId ? { role_id: portalRoleId } : {}),
+      role: payload.role,
+      name: payload.name,
+      email: payload.email,
+      password_hash: "",
+      mfa_enabled: payload.mfa_enabled,
+      is_active: payload.is_active,
+      last_login_at: null,
+    }),
+  });
+}
+
+export async function syncLoginToPortalUser(user: {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+}): Promise<{ allowed: boolean; role: UserRole }> {
+  const cfg = getCmsConfig();
+  if (cfg.useDevFallback || !cfg.staticToken) {
+    return { allowed: true, role: user.role };
+  }
+
+  const rows = await directusRequest<
+    Array<AdminUser & { directus_user_id?: string | null }>
+  >(
+    `/items/portal_users?filter[email][_eq]=${encodeURIComponent(user.email)}&limit=1`
+  ).catch(() => []);
+
+  const existing = rows[0];
+  if (existing) {
+    if (!existing.is_active) {
+      return { allowed: false, role: existing.role };
+    }
+    await directusRequest(`/items/portal_users/${existing.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        directus_user_id: user.id,
+        last_login_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }),
+    }).catch(() => undefined);
+    return { allowed: true, role: existing.role || user.role };
+  }
+
+  const portalRoleId = await findPortalRoleId(user.role);
+  await directusRequest("/items/portal_users", {
+    method: "POST",
+    body: JSON.stringify({
+      id: user.id,
+      directus_user_id: user.id,
+      ...(portalRoleId ? { role_id: portalRoleId } : {}),
+      role: user.role,
+      name: user.name,
+      email: user.email,
+      password_hash: "",
+      mfa_enabled: false,
+      is_active: true,
+      last_login_at: new Date().toISOString(),
+    }),
+  }).catch(() => undefined);
+
+  return { allowed: true, role: user.role };
 }

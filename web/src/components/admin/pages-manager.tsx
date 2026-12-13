@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ExternalLink, Save, Send } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
-import { StatusBanner } from "@/components/admin/status-banner";
+import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ContentStatus, PageContent, UserRole } from "@/types/cms";
@@ -30,8 +30,18 @@ export function PagesManager({
   const [subEn, setSubEn] = useState(page?.subtitle_en ?? "");
   const [bodyMl, setBodyMl] = useState(page?.body_ml ?? "");
   const [bodyEn, setBodyEn] = useState(page?.body_en ?? "");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!page) return;
+    setTitleMl(page.title_ml);
+    setTitleEn(page.title_en);
+    setSubMl(page.subtitle_ml);
+    setSubEn(page.subtitle_en);
+    setBodyMl(page.body_ml);
+    setBodyEn(page.body_en);
+  }, [page]);
 
   if (!page) {
     return (
@@ -79,9 +89,9 @@ export function PagesManager({
           },
         }),
       });
-      const json = (await res.json()) as { data?: PageContent; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { data?: PageContent; error?: string };
       if (!res.ok) {
-        setMsg(json.error || "Save failed");
+        setMsg({ text: json.error || "Save failed", kind: "error" });
         return;
       }
       if (status === "pending_approval" && json.data) {
@@ -91,15 +101,15 @@ export function PagesManager({
           entity_title: titleEn || `/${page.slug}`,
         });
         if (!apr.ok) {
-          setMsg(apr.error);
+          setMsg({ text: apr.error, kind: "error" });
           router.refresh();
           return;
         }
       }
-      setMsg("Page content updated.");
+      setMsg({ text: "Page content updated.", kind: "success" });
       router.refresh();
     } catch {
-      setMsg("Network error. Failed to update page content.");
+      setMsg({ text: "Network error. Failed to update page content.", kind: "error" });
     } finally {
       setSaving(false);
     }

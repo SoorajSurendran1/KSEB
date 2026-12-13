@@ -95,6 +95,8 @@ export const mediaSchema = z.object({
   alt_en: z.string().min(2).max(200),
   file_url: z.string().min(1).max(500),
   thumbnail_url: z.string().min(1).max(500),
+  mime_type: z.string().max(100).default("image/jpeg").optional(),
+  file_size_bytes: z.number().int().min(0).default(0).optional(),
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
 });
 
@@ -182,6 +184,12 @@ export const portalUserSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(255),
   role: z.enum(["SUPER_ADMIN", "APPROVER", "EDITOR", "MEDIA_MANAGER"]),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128)
+    .optional()
+    .or(z.literal("")),
   mfa_enabled: z.boolean().default(false),
   is_active: z.boolean().default(true),
 });

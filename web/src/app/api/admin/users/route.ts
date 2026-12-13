@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifySameOrigin } from "@/lib/auth/csrf";
 import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { requireRole } from "@/lib/auth/session";
-import { createOrUpdateEntity, getAllUsersAdmin, recordActivityLog } from "@/lib/cms/client";
+import { getCmsConfig } from "@/lib/cms/config";
+import { getAllUsersAdmin, recordActivityLog, upsertPortalUser } from "@/lib/cms/client";
 import { portalUserSchema } from "@/lib/validation/schemas";
 import type { AdminUser } from "@/types/cms";
 
@@ -40,6 +41,14 @@ export async function POST(req: NextRequest) {
   }
 
   const payload = parsed.data;
+  const cfg = getCmsConfig();
+  if (!cfg.useDevFallback && !payload.id && (!payload.password || payload.password.length < 8)) {
+    return NextResponse.json(
+      { error: "Initial password (minimum 8 characters) is required when creating a user" },
+      { status: 400 }
+    );
+  }
+
   if (
     payload.id &&
     payload.id === auth.user.id &&
@@ -67,10 +76,23 @@ export async function POST(req: NextRequest) {
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
 
-  const saved = await createOrUpdateEntity<AdminUser>("portal_users", {
-    ...payload,
-    last_login_at: null,
-  });
+  let saved: AdminUser;
+  try {
+    saved = await upsertPortalUser({
+      id: payload.id,
+      name: payload.name,
+      email: payload.email,
+      role: payload.role,
+      password: payload.password || undefined,
+      mfa_enabled: payload.mfa_enabled,
+      is_active: payload.is_active,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to save portal user" },
+      { status: 502 }
+    );
+  }
 
   await recordActivityLog({
     actor_id: auth.user.id,

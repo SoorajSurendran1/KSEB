@@ -1,21 +1,31 @@
 import type { Metadata, Viewport } from "next";
 import React, { Suspense } from "react";
-import { Plus_Jakarta_Sans, Noto_Sans_Malayalam } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { getServerLanguage } from "@/lib/i18n/server";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { NavigationLoader } from "@/components/layout/navigation-loader";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const plusJakarta = localFont({
+  src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
+  weight: "200 800",
   variable: "--font-inter",
   display: "swap",
 });
 
-const notoMalayalam = Noto_Sans_Malayalam({
-  subsets: ["malayalam", "latin"],
-  weight: ["400", "500", "600", "700"],
+const notoMalayalam = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource-variable/noto-sans-malayalam/files/noto-sans-malayalam-malayalam-wght-normal.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource-variable/noto-sans-malayalam/files/noto-sans-malayalam-latin-wght-normal.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+  ],
   variable: "--font-noto-malayalam",
   display: "swap",
 });

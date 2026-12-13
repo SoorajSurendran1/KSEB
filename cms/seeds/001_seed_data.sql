@@ -12,7 +12,8 @@ INSERT INTO office_settings (
   address_ml, address_en, phone_primary, phone_emergency, email,
   working_hours_ml, working_hours_en,
   official_consumer_portal_url, official_bill_payment_url, official_complaint_url
-) VALUES (
+)
+SELECT
   'കെ.എസ്.ഇ.ബി. കുമ്പഴ',
   'KSEB Kumbazha',
   'SEC-4601',
@@ -29,7 +30,7 @@ INSERT INTO office_settings (
   'https://wss.kseb.in/selfservices/',
   'https://wss.kseb.in/selfservices/quickpay',
   'https://wss.kseb.in/selfservices/registercomplaint'
-);
+WHERE NOT EXISTS (SELECT 1 FROM office_settings);
 
 INSERT INTO departments (name_ml, name_en, sort_order) VALUES
   ('ഭരണ വിഭാഗം & മേൽനോട്ടം', 'Administration & Engineering', 1),

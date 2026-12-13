@@ -121,7 +121,7 @@ export function HomeContent({
   return (
     <div className="kseb-subtle-gradient">
       {/* 3. Hero Section — Full-Bleed Kerala Misty Hills & Substation Hero */}
-      <section className="kseb-hero-gradient relative w-full overflow-hidden pt-16 text-white sm:pt-24 lg:pt-28">
+      <section className="kseb-hero-gradient relative w-full overflow-hidden pt-14 text-white sm:pt-24 lg:pt-28">
         {/* Responsive Art-Directed Background Photograph (Mobile 9:16 / Tablet 4:3 / Desktop 16:9) */}
         <picture>
           <source
@@ -150,7 +150,7 @@ export function HomeContent({
               "linear-gradient(180deg, rgba(23,35,29,0.58) 0%, rgba(23,35,29,0.22) 48%, rgba(6,48,35,0.52) 100%)",
           }}
         />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-3 px-4 pb-3 sm:gap-6 sm:px-8 sm:pb-6 md:min-h-[300px] lg:min-h-[340px] lg:gap-8 lg:px-12 lg:pb-8 xl:min-h-[420px] xl:px-16">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-2 px-4 pb-2 sm:gap-6 sm:px-8 sm:pb-6 md:min-h-[300px] lg:min-h-[340px] lg:gap-8 lg:px-12 lg:pb-8 xl:min-h-[420px] xl:px-16">
           {/* Top Row: Clean Hero Landscape on Left + Desktop/Tablet Top-Right Tagline/CTAs */}
           <div className="flex flex-col items-start justify-end gap-5 md:flex-row">
             {/* Desktop/Tablet top-right tagline & CTAs (on mobile <768px these appear logically BELOW the H1) */}
@@ -256,9 +256,9 @@ export function HomeContent({
         <div className="kseb-services-strip relative z-10 w-full">
           <section
             id="quick-services"
-            className="pt-1 pb-3 sm:py-5"
+            className="pt-1 pb-2 sm:py-5"
           >
-          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-2 px-4 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5 sm:px-8 lg:gap-4 lg:px-12 xl:px-16">
+          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-1.5 px-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5 sm:px-8 lg:gap-4 lg:px-12 xl:px-16">
             <a
               href={settings.official_bill_payment_url}
               target="_blank"

@@ -4,7 +4,7 @@ import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { verifySameOrigin } from "@/lib/auth/csrf";
 import { ADMIN_SESSION_COOKIE, createSessionToken } from "@/lib/auth/session";
 import { getCmsConfig } from "@/lib/cms/config";
-import { getAllUsersAdmin, recordActivityLog } from "@/lib/cms/client";
+import { getAllUsersAdmin, recordActivityLog, syncLoginToPortalUser } from "@/lib/cms/client";
 import { loginSchema } from "@/lib/validation/schemas";
 import type { UserRole } from "@/types/cms";
 
@@ -53,11 +53,26 @@ export async function POST(req: NextRequest) {
     const authRes = await fetch(`${cfg.directusUrl}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({
+        email,
+        password,
+        ...(totpCode ? { otp: totpCode } : {}),
+      }),
       cache: "no-store",
     });
 
     if (!authRes.ok) {
+      const errJson = (await authRes.json().catch(() => ({}))) as {
+        errors?: Array<{ message?: string; extensions?: { code?: string } }>;
+      };
+      const code = errJson.errors?.[0]?.extensions?.code;
+      const msg = errJson.errors?.[0]?.message || "";
+      if (code === "INVALID_OTP" || /otp|two-factor/i.test(msg)) {
+        return NextResponse.json(
+          { error: "Valid 6-digit MFA code required", mfaRequired: true },
+          { status: 401 }
+        );
+      }
       return NextResponse.json(
         { error: "Invalid credentials" },
         { status: 401 }
@@ -76,7 +91,7 @@ export async function POST(req: NextRequest) {
     }
 
     const meRes = await fetch(
-      `${cfg.directusUrl}/users/me?fields=id,first_name,last_name,email,role.name`,
+      `${cfg.directusUrl}/users/me?fields=id,first_name,last_name,email,status,role.name`,
       {
         headers: { Authorization: `Bearer ${accessToken}` },
         cache: "no-store",
@@ -94,9 +109,17 @@ export async function POST(req: NextRequest) {
         first_name?: string;
         last_name?: string;
         email: string;
+        status?: string;
         role?: { name?: string };
       };
     };
+    if (meJson.data.status && meJson.data.status !== "active") {
+      return NextResponse.json(
+        { error: "Account has been deactivated by administrator" },
+        { status: 403 }
+      );
+    }
+
     const roleName = (meJson.data.role?.name || "EDITOR").toUpperCase();
     const mappedRole: UserRole =
       roleName === "ADMINISTRATOR" || roleName === "SUPER_ADMIN"
@@ -107,14 +130,29 @@ export async function POST(req: NextRequest) {
         ? "MEDIA_MANAGER"
         : "EDITOR";
 
-    authenticatedUser = {
+    const displayName =
+      [meJson.data.first_name, meJson.data.last_name]
+        .filter(Boolean)
+        .join(" ") || meJson.data.email;
+
+    const synced = await syncLoginToPortalUser({
       id: meJson.data.id,
-      name:
-        [meJson.data.first_name, meJson.data.last_name]
-          .filter(Boolean)
-          .join(" ") || meJson.data.email,
+      name: displayName,
       email: meJson.data.email,
       role: mappedRole,
+    });
+    if (!synced.allowed) {
+      return NextResponse.json(
+        { error: "Account has been deactivated by administrator" },
+        { status: 403 }
+      );
+    }
+
+    authenticatedUser = {
+      id: meJson.data.id,
+      name: displayName,
+      email: meJson.data.email,
+      role: synced.role,
     };
   } else if (cfg.useDevFallback) {
     const devPassword = process.env.DEV_ADMIN_PASSWORD || "Kseb@2026";
@@ -170,10 +208,15 @@ export async function POST(req: NextRequest) {
     ip_address: ip,
   });
 
+  const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const isHttps = forwardedProto
+    ? forwardedProto === "https"
+    : req.nextUrl.protocol === "https:";
+
   const res = NextResponse.json({ user: authenticatedUser });
   res.cookies.set(ADMIN_SESSION_COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.NODE_ENV === "production" && isHttps,
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 8,

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2 } from "lucide-react";
 import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
-import { StatusBanner } from "@/components/admin/status-banner";
+import { StatusBanner, type FeedbackState } from "@/components/admin/status-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +31,7 @@ export function HistoryManager({
   const [descEn, setDescEn] = useState("");
   const [achMl, setAchMl] = useState("");
   const [achEn, setAchEn] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
 
   const reset = () => {
@@ -81,9 +81,9 @@ export function HistoryManager({
           },
         }),
       });
-      const json = (await res.json()) as { data?: HistoryMilestone; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { data?: HistoryMilestone; error?: string };
       if (!res.ok) {
-        setMsg(json.error || "Save failed");
+        setMsg({ text: json.error || "Save failed", kind: "error" });
         return;
       }
       if (status === "pending_approval" && json.data) {
@@ -93,16 +93,16 @@ export function HistoryManager({
           entity_title: `${year}: ${titleEn || titleMl}`,
         });
         if (!apr.ok) {
-          setMsg(apr.error);
+          setMsg({ text: apr.error, kind: "error" });
           router.refresh();
           return;
         }
       }
       reset();
-      setMsg("Milestone saved.");
+      setMsg({ text: "Milestone saved.", kind: "success" });
       router.refresh();
     } catch {
-      setMsg("Network error. Failed to save milestone.");
+      setMsg({ text: "Network error. Failed to save milestone.", kind: "error" });
     } finally {
       setSaving(false);
     }
@@ -118,13 +118,15 @@ export function HistoryManager({
         { method: "DELETE" }
       );
       if (res.ok) {
+        if (editingId === id) reset();
+        setMsg({ text: "Milestone deleted.", kind: "success" });
         router.refresh();
       } else {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        setMsg(json.error || "Delete failed");
+        setMsg({ text: json.error || "Delete failed", kind: "error" });
       }
     } catch {
-      setMsg("Network error. Failed to delete milestone.");
+      setMsg({ text: "Network error. Failed to delete milestone.", kind: "error" });
     }
   };
 

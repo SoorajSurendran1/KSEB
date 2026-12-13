@@ -2,20 +2,21 @@
 
 import React from "react";
 
-const ERROR_PATTERN =
-  /\b(fail|failed|error|invalid|cannot|only|unknown|missing|must|required|denied|rejected|exceeded)\b/i;
+export type FeedbackState = {
+  text: string;
+  kind: "success" | "error";
+} | null;
 
-export function StatusBanner({ message }: { message: string | null }) {
+export function StatusBanner({ message }: { message: FeedbackState }) {
   if (!message) return null;
-  const isError = ERROR_PATTERN.test(message);
 
-  if (isError) {
+  if (message.kind === "error") {
     return (
       <p
         role="alert"
         className="rounded-lg border border-[#FECDCA] bg-[#FEF3F2] p-3 text-sm font-medium text-[#B42318]"
       >
-        {message}
+        {message.text}
       </p>
     );
   }
@@ -26,7 +27,7 @@ export function StatusBanner({ message }: { message: string | null }) {
       aria-live="polite"
       className="rounded-lg border border-[#BFE0CE] bg-[#E6F2EC] p-3 text-sm font-medium text-[#176B45]"
     >
-      {message}
+      {message.text}
     </p>
   );
 }
