@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -33,9 +34,20 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden path" }, { status: 403 });
   }
 
+  const tmpRoot = path.resolve(os.tmpdir(), "kseb-uploads");
+  const tmpPath = path.resolve(tmpRoot, safeName);
+
   try {
-    const data = await fs.readFile(filePath);
-    return new NextResponse(data, {
+    let data: Buffer;
+    try {
+      data = await fs.readFile(filePath);
+    } catch {
+      if (!tmpPath.startsWith(tmpRoot + path.sep)) {
+        return NextResponse.json({ error: "Forbidden path" }, { status: 403 });
+      }
+      data = await fs.readFile(tmpPath);
+    }
+    return new NextResponse(new Uint8Array(data), {
       status: 200,
       headers: {
         "Content-Type": contentType,

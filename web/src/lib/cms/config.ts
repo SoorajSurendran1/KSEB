@@ -12,11 +12,11 @@ export function getCmsConfig(): CmsConfig {
     process.env.DIRECTUS_PUBLIC_URL?.trim() ||
     directusUrl;
   const staticToken = process.env.DIRECTUS_STATIC_TOKEN?.trim() || null;
-  const isProd = process.env.NODE_ENV === "production";
-  const forceDemo = process.env.CMS_DEMO_MODE === "true";
+  const demoSetting = process.env.CMS_DEMO_MODE?.trim().toLowerCase();
 
-  // In production, never silently fall back to dev seed unless explicitly enabled
-  const useDevFallback = !directusUrl && (!isProd || forceDemo);
+  // Use Directus whenever DIRECTUS_URL is configured; otherwise enable built-in
+  // showcase data unless CMS_DEMO_MODE is explicitly set to "false".
+  const useDevFallback = !directusUrl && demoSetting !== "false";
 
   return {
     directusUrl: directusUrl ? directusUrl.replace(/\/+$/, "") : null,

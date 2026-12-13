@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { verifySameOrigin } from "@/lib/auth/csrf";
@@ -108,11 +109,20 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Dev fallback writes validated file safely under public/uploads
+  // Dev/serverless fallback writes validated file safely under public/uploads (or os.tmpdir on read-only FS)
   const storedName = `${Date.now()}-${randomUUID().slice(0, 8)}-${safeName}`;
-  const uploadsDir = path.join(process.cwd(), "public", "uploads");
-  await fs.mkdir(uploadsDir, { recursive: true });
-  await fs.writeFile(path.join(uploadsDir, storedName), buffer);
+  const uploadsDir =
+    process.env.VERCEL === "1"
+      ? path.join(os.tmpdir(), "kseb-uploads")
+      : path.join(process.cwd(), "public", "uploads");
+  try {
+    await fs.mkdir(uploadsDir, { recursive: true });
+    await fs.writeFile(path.join(uploadsDir, storedName), buffer);
+  } catch {
+    const tmpUploadsDir = path.join(os.tmpdir(), "kseb-uploads");
+    await fs.mkdir(tmpUploadsDir, { recursive: true });
+    await fs.writeFile(path.join(tmpUploadsDir, storedName), buffer);
+  }
 
   await recordActivityLog({
     actor_id: auth.user.id,

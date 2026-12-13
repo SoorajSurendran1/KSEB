@@ -12,6 +12,10 @@ export interface SessionUser {
   exp: number;
 }
 
+export function isSessionSecretConfigured(): boolean {
+  return (process.env.ADMIN_SESSION_SECRET?.trim().length ?? 0) >= 32;
+}
+
 function getSessionSecret(): string {
   const secret = process.env.ADMIN_SESSION_SECRET?.trim();
   if (secret && secret.length >= 32) {
@@ -51,14 +55,14 @@ export function verifySessionToken(token: string | undefined): SessionUser | nul
   const [payloadB64, sig] = token.split(".");
   if (!payloadB64 || !sig) return null;
 
-  const expectedSig = signPayload(payloadB64);
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expectedSig);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) {
-    return null;
-  }
-
   try {
+    const expectedSig = signPayload(payloadB64);
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expectedSig);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      return null;
+    }
+
     const parsed = JSON.parse(
       Buffer.from(payloadB64, "base64url").toString("utf8")
     ) as SessionUser;

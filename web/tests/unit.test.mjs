@@ -604,3 +604,27 @@ test("Pass 14 fixes: approval deduplication/direct lookup, limits, photo/expiry 
   assert.equal(mediaMgr.includes("aria-label={`Delete video"), true);
 });
 
+test("Vercel zero-config production fallback: showcase data runs without DIRECTUS_URL unless CMS_DEMO_MODE=false", () => {
+  const cfg = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "cms", "config.ts"),
+    "utf8"
+  );
+  const health = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "health", "route.ts"),
+    "utf8"
+  );
+  const login = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "auth", "login", "route.ts"),
+    "utf8"
+  );
+  const upload = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "upload", "route.ts"),
+    "utf8"
+  );
+
+  assert.equal(cfg.includes('demoSetting !== "false"'), true);
+  assert.equal(health.includes("adminConfigured"), true);
+  assert.equal(login.includes("isSessionSecretConfigured()"), true);
+  assert.equal(upload.includes("os.tmpdir()"), true);
+});
+

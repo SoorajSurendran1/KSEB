@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSessionSecretConfigured } from "@/lib/auth/session";
 import { getCmsConfig } from "@/lib/cms/config";
 
 export async function GET(req: NextRequest) {
   const cfg = getCmsConfig();
   const isProd = process.env.NODE_ENV === "production";
-  const hasSessionSecret = (process.env.ADMIN_SESSION_SECRET?.trim().length ?? 0) >= 32;
+  const hasSessionSecret = isSessionSecretConfigured();
 
-  if (isProd && !hasSessionSecret) {
+  if (isProd && !cfg.useDevFallback && !hasSessionSecret) {
     return NextResponse.json(
       { status: "misconfigured", reason: "ADMIN_SESSION_SECRET missing or too short" },
       { status: 503 }
@@ -44,5 +45,6 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     status: "ok",
     mode: cfg.useDevFallback ? "demo" : "directus",
+    adminConfigured: !isProd || hasSessionSecret,
   });
 }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import * as OTPAuth from "otpauth";
 import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { verifySameOrigin } from "@/lib/auth/csrf";
-import { ADMIN_SESSION_COOKIE, createSessionToken } from "@/lib/auth/session";
+import { ADMIN_SESSION_COOKIE, createSessionToken, isSessionSecretConfigured } from "@/lib/auth/session";
 import { getCmsConfig } from "@/lib/cms/config";
 import { getAllUsersAdmin, recordActivityLog, syncLoginToPortalUser } from "@/lib/cms/client";
 import { loginSchema } from "@/lib/validation/schemas";
@@ -39,6 +39,15 @@ export async function POST(req: NextRequest) {
   }
 
   const { email, password, totpCode } = parsed.data;
+  if (process.env.NODE_ENV === "production" && !isSessionSecretConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "Admin sign-in requires ADMIN_SESSION_SECRET (minimum 32 characters) in your hosting environment variables.",
+      },
+      { status: 503 }
+    );
+  }
   const cfg = getCmsConfig();
 
   let authenticatedUser: {
