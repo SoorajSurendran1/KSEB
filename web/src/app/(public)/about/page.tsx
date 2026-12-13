@@ -33,7 +33,7 @@ export default async function AboutPage() {
             : undefined
         }
       />
-      <div className="w-full px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
         <AboutContent page={page} photos={photos} />
       </div>
     </div>

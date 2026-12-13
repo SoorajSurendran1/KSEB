@@ -27,7 +27,7 @@ export default async function NewsPage({
         title={{ ml: dictionary.ml.news.title, en: dictionary.en.news.title }}
         subtitle={{ ml: dictionary.ml.news.subtitle, en: dictionary.en.news.subtitle }}
       />
-      <div className="w-full px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
         <NewsBrowser
           announcements={announcements}
           initialQuery={params.q ?? ""}

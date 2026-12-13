@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import type {
   Announcement,
   AnnouncementCategory,
+  AnnouncementSource,
   ContentStatus,
   UserRole,
 } from "@/types/cms";
@@ -33,6 +34,8 @@ export function AnnouncementsManager({
   const [bodyMl, setBodyMl] = useState("");
   const [bodyEn, setBodyEn] = useState("");
   const [category, setCategory] = useState<AnnouncementCategory>("notice");
+  const [sourceType, setSourceType] = useState<AnnouncementSource>("section_custom");
+  const [externalUrl, setExternalUrl] = useState("");
   const [isUrgent, setIsUrgent] = useState(false);
   const [scheduledFor, setScheduledFor] = useState("");
   const [attachmentUrl, setAttachmentUrl] = useState("");
@@ -49,6 +52,8 @@ export function AnnouncementsManager({
     setBodyMl("");
     setBodyEn("");
     setCategory("notice");
+    setSourceType("section_custom");
+    setExternalUrl("");
     setIsUrgent(false);
     setScheduledFor("");
     setAttachmentUrl("");
@@ -64,10 +69,13 @@ export function AnnouncementsManager({
     setBodyMl(item.body_ml);
     setBodyEn(item.body_en);
     setCategory(item.category);
+    setSourceType(item.source_type ?? "section_custom");
+    setExternalUrl(item.external_url || "");
     setIsUrgent(item.is_urgent);
     setScheduledFor(item.scheduled_for ? item.scheduled_for.slice(0, 16) : "");
     setAttachmentUrl(item.attachment_url || "");
     setAttachmentName(item.attachment_name || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,6 +116,8 @@ export function AnnouncementsManager({
             body_ml: bodyMl,
             body_en: bodyEn,
             category,
+            source_type: sourceType,
+            external_url: externalUrl.trim() || null,
             is_urgent: isUrgent,
             scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null,
             attachment_url: attachmentUrl || null,
@@ -226,6 +236,19 @@ export function AnnouncementsManager({
             </div>
 
             <div className="space-y-1.5">
+              <label htmlFor="ann-source" className="block text-sm font-semibold">Announcement Source</label>
+              <select
+                id="ann-source"
+                value={sourceType}
+                onChange={(e) => setSourceType(e.target.value as AnnouncementSource)}
+                className="min-h-[44px] w-full rounded-lg border border-[#D7E0D9] bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B45]"
+              >
+                <option value="section_custom">Kumbazha Section (Custom)</option>
+                <option value="kseb_official">KSEB Official Circular</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
               <label className="block text-sm font-semibold">
                 Schedule Publish (Optional)
               </label>
@@ -233,6 +256,18 @@ export function AnnouncementsManager({
                 type="datetime-local"
                 value={scheduledFor}
                 onChange={(e) => setScheduledFor(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <label className="block text-sm font-semibold">
+                Official KSEB Portal URL (Optional)
+              </label>
+              <Input
+                type="url"
+                value={externalUrl}
+                onChange={(e) => setExternalUrl(e.target.value)}
+                placeholder="https://pse.kseb.in/Outages/webreport"
               />
             </div>
 

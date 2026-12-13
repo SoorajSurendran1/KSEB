@@ -2,10 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Building2, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Building2, ExternalLink, Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { pickLocalized } from "@/lib/i18n/dictionary";
-import { splitPhoneNumbers } from "@/lib/utils";
+import { getTodayIST, splitPhoneNumbers, toTelHref } from "@/lib/utils";
 import type { OfficeSettings } from "@/types/cms";
 
 export function PublicFooter({ settings }: { settings: OfficeSettings }) {
@@ -25,7 +25,7 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
   return (
     <div className="kseb-subtle-gradient pt-8">
       {/* Pre-Footer Forest-Green CTA Banner */}
-      <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="kseb-primary-gradient relative overflow-hidden rounded-t-3xl border border-b-0 border-white/15 px-6 py-12 sm:px-12 sm:py-16">
           <div className="relative z-10 max-w-2xl space-y-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-white/85">
@@ -52,10 +52,10 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a
-                href={`tel:${settings.phone_emergency.split("/")[0].trim()}`}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/50 bg-white/10 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
+                href={toTelHref(settings.phone_emergency.split("/")[0].trim())}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/50 bg-white/10 px-5 py-2.5 text-xs leading-snug font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 sm:px-6 sm:text-sm"
               >
-                <Phone className="h-4 w-4" aria-hidden="true" />
+                <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{t.site.emergencyLabel}: {settings.phone_emergency}</span>
               </a>
             </div>
@@ -65,9 +65,9 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
 
       {/* Deep Charcoal Footer */}
       <footer className="bg-[var(--kseb-footer-bg)] text-white">
-        <div className="grid w-full gap-8 px-4 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-12 xl:px-16">
+        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-6 px-4 py-10 sm:gap-8 sm:px-8 sm:py-12 lg:grid-cols-4 lg:px-12 xl:px-16">
           {/* Brand */}
-          <div className="space-y-4">
+          <div className="col-span-2 space-y-4 sm:col-span-1">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1">
                 {settings.logo_url ? (
@@ -94,37 +94,37 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
 
           {/* Quick Links */}
           <div>
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/50">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t.footer.quickLinks}
             </h3>
-            <ul className="space-y-2 text-sm text-white/80">
+            <ul className="space-y-0.5 text-sm text-white/80 sm:space-y-1">
               <li>
-                <Link href="/about" className="hover:text-white">
+                <Link href="/about" className="flex min-h-[44px] items-center hover:text-white sm:min-h-[32px]">
                   {t.nav.about}
                 </Link>
               </li>
               <li>
-                <Link href="/offers" className="hover:text-white">
+                <Link href="/offers" className="flex min-h-[44px] items-center hover:text-white sm:min-h-[32px]">
                   {t.nav.offers}
                 </Link>
               </li>
               <li>
-                <Link href="/team" className="hover:text-white">
+                <Link href="/team" className="flex min-h-[44px] items-center hover:text-white sm:min-h-[32px]">
                   {t.nav.team}
                 </Link>
               </li>
               <li>
-                <Link href="/news" className="hover:text-white">
+                <Link href="/news" className="flex min-h-[44px] items-center hover:text-white sm:min-h-[32px]">
                   {t.nav.news}
                 </Link>
               </li>
               <li>
-                <Link href="/gallery" className="hover:text-white">
+                <Link href="/gallery" className="flex min-h-[44px] items-center hover:text-white sm:min-h-[32px]">
                   {t.nav.gallery}
                 </Link>
               </li>
               <li>
-                <Link href="/history" className="hover:text-white">
+                <Link href="/history" className="flex min-h-[44px] items-center hover:text-white sm:min-h-[32px]">
                   {t.nav.history}
                 </Link>
               </li>
@@ -133,19 +133,19 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
 
           {/* Official KSEB Portals */}
           <div>
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/50">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t.footer.officialLinks}
             </h3>
-            <ul className="space-y-2.5 text-sm text-white/80">
+            <ul className="space-y-0.5 text-sm text-white/80 sm:space-y-1">
               <li>
                 <a
                   href={settings.official_bill_payment_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white sm:min-h-[32px]"
                 >
                   <span>{t.home.services.billPay}</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
               </li>
               <li>
@@ -153,10 +153,10 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                   href={settings.official_consumer_portal_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white sm:min-h-[32px]"
                 >
                   <span>{t.home.services.newConnection}</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
               </li>
               <li>
@@ -164,17 +164,17 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                   href={settings.official_complaint_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white sm:min-h-[32px]"
                 >
                   <span>{t.home.services.complaint}</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
               </li>
             </ul>
           </div>
 
           {/* Contact Summary */}
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t.footer.contactSummary}
             </h3>
@@ -189,12 +189,21 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                   {splitPhoneNumbers(settings.phone_primary).map((num, idx) => (
                     <React.Fragment key={num}>
                       {idx > 0 && <span aria-hidden="true">/</span>}
-                      <a href={`tel:${num}`} className="hover:text-[var(--kseb-sage)]">
+                      <a href={toTelHref(num)} className="hover:text-[var(--kseb-sage)]">
                         {num}
                       </a>
                     </React.Fragment>
                   ))}
                 </div>
+              </li>
+              <li className="flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-[#E8B84A]" aria-hidden="true" />
+                <a
+                  href={toTelHref(settings.phone_emergency.split("/")[0].trim())}
+                  className="font-semibold text-[#E8B84A] hover:underline"
+                >
+                  {t.site.emergencyLabel}: {settings.phone_emergency}
+                </a>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 shrink-0 text-[var(--kseb-sage)]" aria-hidden="true" />
@@ -207,11 +216,14 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
         </div>
 
         <div className="border-t border-white/10">
-          <div className="flex w-full flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-white/60 sm:flex-row sm:px-8 lg:px-12 xl:px-16">
-            <p>
-              © {new Date().getFullYear()} {officeName}. {t.footer.copyright}
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between gap-2 px-4 pt-4 pb-6 text-xs text-white/60 sm:flex-row sm:px-8 sm:py-4 lg:px-12 xl:px-16">
+            <p className="text-center sm:text-left">
+              © {getTodayIST().slice(0, 4)} {officeName}. {t.footer.copyright}
             </p>
-            <Link href="/admin/login" className="hover:text-white">
+            <Link
+              href="/admin/login"
+              className="inline-flex min-h-[44px] items-center px-2 hover:text-white sm:min-h-[32px]"
+            >
               {t.nav.adminPortal}
             </Link>
           </div>

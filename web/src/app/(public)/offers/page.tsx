@@ -22,7 +22,7 @@ export default async function OffersPage() {
         title={{ ml: dictionary.ml.offers.title, en: dictionary.en.offers.title }}
         subtitle={{ ml: dictionary.ml.offers.subtitle, en: dictionary.en.offers.subtitle }}
       />
-      <div className="w-full px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
         <OffersBrowser offers={offers} />
       </div>
     </div>

@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { verifySameOrigin } from "@/lib/auth/csrf";
 import { requireRole } from "@/lib/auth/session";
@@ -95,20 +97,25 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Dev fallback returns a validated safe local placeholder URL
+  // Dev fallback writes validated file safely under public/uploads
+  const storedName = `${Date.now()}-${safeName}`;
+  const uploadsDir = path.join(process.cwd(), "public", "uploads");
+  await fs.mkdir(uploadsDir, { recursive: true });
+  await fs.writeFile(path.join(uploadsDir, storedName), buffer);
+
   await recordActivityLog({
     actor_id: auth.user.id,
     actor_name: auth.user.name,
     actor_role: auth.user.role,
     action: "UPLOAD_FILE_DEV",
     entity_type: "file",
-    entity_id: safeName,
-    summary: `Validated upload ${safeName} (${file.type}, ${file.size} bytes)`,
+    entity_id: storedName,
+    summary: `Validated & stored upload ${storedName} (${file.type}, ${file.size} bytes)`,
     ip_address: ip,
   });
 
   return NextResponse.json({
-    url: file.type === "application/pdf" ? "/sample-docs/uploaded.pdf" : "/images/gallery-substation.svg",
+    url: `/api/uploads/${storedName}`,
     fileName: safeName,
     mimeType: file.type,
     sizeBytes: file.size,

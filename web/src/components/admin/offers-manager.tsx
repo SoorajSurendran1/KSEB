@@ -31,6 +31,7 @@ export function OffersManager({
   const [procEn, setProcEn] = useState("");
   const [startDate, setStartDate] = useState("2026-12-01");
   const [expiryDate, setExpiryDate] = useState("2027-06-30");
+  const [externalUrl, setExternalUrl] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -44,6 +45,7 @@ export function OffersManager({
     setEligEn("");
     setProcMl("");
     setProcEn("");
+    setExternalUrl("");
   };
 
   const loadForEdit = (o: Offer) => {
@@ -58,6 +60,8 @@ export function OffersManager({
     setProcEn(o.procedure_en);
     setStartDate(o.start_date);
     setExpiryDate(o.expiry_date);
+    setExternalUrl(o.external_url || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const saveOffer = async (targetStatus: ContentStatus) => {
@@ -81,6 +85,7 @@ export function OffersManager({
             procedure_en: procEn,
             start_date: startDate,
             expiry_date: expiryDate,
+            external_url: externalUrl.trim() || null,
             status: targetStatus,
           },
         }),
@@ -111,6 +116,9 @@ export function OffersManager({
   };
 
   const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this scheme? This action is logged.")) {
+      return;
+    }
     const res = await fetch(
       `/api/admin/content?collection=offers&id=${encodeURIComponent(id)}`,
       { method: "DELETE" }
@@ -183,6 +191,18 @@ export function OffersManager({
                 onChange={(e) => setExpiryDate(e.target.value)}
               />
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold">
+              Official Portal URL (optional)
+            </label>
+            <Input
+              type="url"
+              value={externalUrl}
+              onChange={(e) => setExternalUrl(e.target.value)}
+              placeholder="https://wss.kseb.in"
+            />
           </div>
 
           <div className="flex flex-wrap gap-3">

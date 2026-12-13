@@ -3,8 +3,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function NavigationLoader() {
+  const { t } = useLanguage();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [navigating, setNavigating] = useState(false);
@@ -105,13 +107,13 @@ export function NavigationLoader() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-[90] flex items-center gap-2.5 rounded-full border border-white/20 bg-[#063023]/95 px-4 py-2.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-2.5 rounded-full border border-white/20 bg-[#063023]/95 px-4 py-2.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md whitespace-nowrap sm:left-auto sm:right-5 sm:translate-x-0"
         >
           <Loader2
             className="h-4 w-4 animate-spin text-[#E8B84A]"
             aria-hidden="true"
           />
-          <span>Loading page...</span>
+          <span>{t.common.loading}</span>
         </div>
       )}
     </>

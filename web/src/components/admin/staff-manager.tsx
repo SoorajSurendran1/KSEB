@@ -42,6 +42,21 @@ export function StaffManager({
   const [displayOrder, setDisplayOrder] = useState(10);
   const [isArchived, setIsArchived] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const resetForm = () => {
+    setEditingId(null);
+    setNameMl("");
+    setNameEn("");
+    setDesignationId(designations[0]?.id ?? "");
+    setDepartmentId(departments[0]?.id ?? "");
+    setRespMl("");
+    setRespEn("");
+    setPhone("");
+    setEmail("");
+    setDisplayOrder(10);
+    setIsArchived(false);
+  };
 
   const loadForEdit = (emp: Employee) => {
     setEditingId(emp.id);
@@ -55,69 +70,68 @@ export function StaffManager({
     setEmail(emp.official_email || "");
     setDisplayOrder(emp.display_order);
     setIsArchived(emp.is_archived);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const saveEmployee = async (status: ContentStatus) => {
+    setSaving(true);
     setMsg(null);
-    const des = designations.find((d) => d.id === designationId) ?? designations[0];
-    const dep = departments.find((d) => d.id === departmentId) ?? departments[0];
+    try {
+      const des = designations.find((d) => d.id === designationId) ?? designations[0];
+      const dep = departments.find((d) => d.id === departmentId) ?? departments[0];
 
-    const res = await fetch("/api/admin/content", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        collection: "employees",
-        data: {
-          ...(editingId ? { id: editingId } : {}),
-          name_ml: nameMl,
-          name_en: nameEn,
-          designation_id: des.id,
-          designation_ml: des.title_ml,
-          designation_en: des.title_en,
-          hierarchy_level: des.hierarchy_level,
-          department_id: dep.id,
-          department_ml: dep.name_ml,
-          department_en: dep.name_en,
-          responsibilities_ml: respMl,
-          responsibilities_en: respEn,
-          official_phone: phone || null,
-          official_email: email || null,
-          display_order: Number(displayOrder) || 10,
-          is_archived: isArchived,
-          status,
-        },
-      }),
-    });
-
-    const json = (await res.json()) as { data?: Employee; error?: string };
-    if (!res.ok) {
-      setMsg(json.error || "Save failed");
-      return;
-    }
-
-    if (status === "pending_approval" && json.data) {
-      await fetch("/api/admin/approvals", {
+      const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "submit",
-          entity_type: "employee",
-          entity_id: json.data.id,
-          entity_title: nameEn || nameMl,
+          collection: "employees",
+          data: {
+            ...(editingId ? { id: editingId } : {}),
+            name_ml: nameMl,
+            name_en: nameEn,
+            designation_id: des.id,
+            designation_ml: des.title_ml,
+            designation_en: des.title_en,
+            hierarchy_level: des.hierarchy_level,
+            department_id: dep.id,
+            department_ml: dep.name_ml,
+            department_en: dep.name_en,
+            responsibilities_ml: respMl,
+            responsibilities_en: respEn,
+            official_phone: phone || null,
+            official_email: email || null,
+            display_order: Number(displayOrder) || 10,
+            is_archived: isArchived,
+            status,
+          },
         }),
       });
-    }
 
-    setEditingId(null);
-    setNameMl("");
-    setNameEn("");
-    setRespMl("");
-    setRespEn("");
-    setPhone("");
-    setEmail("");
-    setIsArchived(false);
-    setMsg("Staff record saved.");
-    router.refresh();
+      const json = (await res.json()) as { data?: Employee; error?: string };
+      if (!res.ok) {
+        setMsg(json.error || "Save failed");
+        return;
+      }
+
+      if (status === "pending_approval" && json.data) {
+        await fetch("/api/admin/approvals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "submit",
+            entity_type: "employee",
+            entity_id: json.data.id,
+            entity_title: nameEn || nameMl,
+          }),
+        });
+      }
+
+      resetForm();
+      setMsg("Staff record saved.");
+      router.refresh();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -135,7 +149,14 @@ export function StaffManager({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>{editingId ? "Edit Staff Profile" : "Add Staff Member"}</CardTitle>
+          <CardTitle className="flex items-center justify-between gap-2">
+            <span>{editingId ? "Edit Staff Profile" : "Add Staff Member"}</span>
+            {editingId && (
+              <Button type="button" size="sm" variant="outline" onClick={resetForm}>
+                New Staff
+              </Button>
+            )}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {msg && (
@@ -229,16 +250,16 @@ export function StaffManager({
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="outline" onClick={() => saveEmployee("draft")}>
+            <Button type="button" variant="outline" disabled={saving} onClick={() => saveEmployee("draft")}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Save Draft</span>
             </Button>
-            <Button type="button" variant="secondary" onClick={() => saveEmployee("pending_approval")}>
+            <Button type="button" variant="secondary" disabled={saving} onClick={() => saveEmployee("pending_approval")}>
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>Submit for Approval</span>
             </Button>
             {canPublish && (
-              <Button type="button" onClick={() => saveEmployee("published")}>
+              <Button type="button" disabled={saving} onClick={() => saveEmployee("published")}>
                 <span>Publish Profile</span>
               </Button>
             )}

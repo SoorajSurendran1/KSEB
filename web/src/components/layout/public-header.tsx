@@ -22,6 +22,20 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
   const useTransparentHeroHeader = !scrolled && !mobileOpen;
 
   const officeName = pickLocalized(
@@ -58,7 +72,7 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
         {t.site.skipToContent}
       </a>
 
-      <div className="flex w-full flex-nowrap items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-8 lg:px-12 xl:px-16">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-nowrap items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-8 lg:px-12 xl:px-16">
         {/* Left: Official KSEB Logo + Office Name */}
         <Link
           href="/"
@@ -87,7 +101,7 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
           </div>
           <span
             className={cn(
-              "truncate text-xs font-bold tracking-tight sm:text-sm xl:text-base max-w-[130px] sm:max-w-[260px] lg:max-w-[340px] xl:max-w-[260px]",
+              "truncate text-xs font-bold tracking-tight sm:text-sm xl:text-base max-w-[175px] sm:max-w-[240px] lg:max-w-[210px] xl:max-w-[280px]",
               useTransparentHeroHeader ? "text-white" : "text-[var(--kseb-text)]"
             )}
           >
@@ -106,6 +120,7 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap 2xl:px-3.5 2xl:text-sm",
                   useTransparentHeroHeader
@@ -167,52 +182,60 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
             )}
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            <span className="hidden sm:inline">Menu</span>
+            <span className="text-[11px] sm:text-xs">Menu</span>
           </button>
         </div>
       </div>
 
       {/* Mobile / Tablet navigation drawer */}
       {mobileOpen && (
-        <nav
-          id="mobile-nav-drawer"
-          aria-label="Mobile navigation"
-          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[var(--kseb-border)] bg-[var(--kseb-surface)] px-4 py-3 text-[var(--kseb-text)] shadow-lg lg:hidden"
-        >
-          <ul className="grid gap-1 sm:grid-cols-2">
-            {mobileNavItems.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      "flex min-h-[44px] items-center rounded-xl px-4 py-2 text-base font-medium transition-colors",
-                      active
-                        ? "bg-[var(--kseb-primary)] text-white"
-                        : "text-[var(--kseb-text)] hover:bg-[var(--kseb-bg)]"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-            <li className="mt-2 border-t border-[var(--kseb-surface-muted)] pt-2 sm:col-span-2">
-              <Link
-                href="/admin/login"
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center rounded-xl bg-[var(--kseb-text)] px-4 py-2 text-sm font-semibold text-white"
-              >
-                {t.nav.adminPortal}
-              </Link>
-            </li>
-          </ul>
-        </nav>
+        <>
+          <div
+            className="fixed inset-0 top-16 z-30 bg-black/40 backdrop-blur-[1px] lg:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+          <nav
+            id="mobile-nav-drawer"
+            aria-label="Mobile navigation"
+            className="relative z-40 max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[var(--kseb-border)] bg-[var(--kseb-surface)] px-4 py-3 text-[var(--kseb-text)] shadow-lg lg:hidden"
+          >
+            <ul className="grid gap-1 sm:grid-cols-2">
+              {mobileNavItems.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "flex min-h-[44px] items-center rounded-xl px-4 py-2 text-base font-medium transition-colors",
+                        active
+                          ? "bg-[var(--kseb-primary)] text-white"
+                          : "text-[var(--kseb-text)] hover:bg-[var(--kseb-bg)]"
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+              <li className="mt-2 border-t border-[var(--kseb-surface-muted)] pt-2 sm:col-span-2">
+                <Link
+                  href="/admin/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-xl bg-[var(--kseb-text)] px-4 py-2 text-sm font-semibold text-white"
+                >
+                  {t.nav.adminPortal}
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </>
       )}
     </header>
   );

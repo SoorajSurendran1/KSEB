@@ -22,7 +22,7 @@ export default async function HistoryPage() {
         title={{ ml: dictionary.ml.history.title, en: dictionary.en.history.title }}
         subtitle={{ ml: dictionary.ml.history.subtitle, en: dictionary.en.history.subtitle }}
       />
-      <div className="w-full px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
         <HistoryTimeline milestones={milestones} />
       </div>
     </div>

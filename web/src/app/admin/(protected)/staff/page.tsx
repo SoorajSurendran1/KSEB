@@ -4,13 +4,20 @@ import {
   getAllEmployeesAdmin,
   getDepartmentsAndDesignations,
 } from "@/lib/cms/client";
+import { AdminAccessDenied } from "@/components/admin/admin-guard";
 import { StaffManager } from "@/components/admin/staff-manager";
 
 export const dynamic = "force-dynamic";
 
+const ALLOWED_ROLES = new Set(["SUPER_ADMIN", "EDITOR", "APPROVER"]);
+
 export default async function AdminStaffPage() {
-  const [user, employees, { departments, designations }] = await Promise.all([
-    getSessionUser(),
+  const user = await getSessionUser();
+  if (!user || !ALLOWED_ROLES.has(user.role)) {
+    return <AdminAccessDenied />;
+  }
+
+  const [employees, { departments, designations }] = await Promise.all([
     getAllEmployeesAdmin(),
     getDepartmentsAndDesignations(),
   ]);
@@ -19,7 +26,7 @@ export default async function AdminStaffPage() {
       initialEmployees={employees}
       departments={departments}
       designations={designations}
-      userRole={user?.role ?? "EDITOR"}
+      userRole={user.role}
     />
   );
 }

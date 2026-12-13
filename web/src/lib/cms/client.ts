@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { getTodayIST } from "@/lib/utils";
 import { getCmsConfig } from "./config";
 import {
   devActivityLogs,
@@ -118,7 +119,7 @@ async function directusRequest<T>(
 }
 
 export function getOfferLifecycle(offer: Pick<Offer, "start_date" | "expiry_date">): OfferLifecycle {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getTodayIST();
   if (offer.expiry_date < today) return "expired";
   if (offer.start_date > today) return "upcoming";
   return "active";
@@ -133,9 +134,11 @@ export async function getOfficeSettings(): Promise<OfficeSettings> {
   if (cfg.useDevFallback) {
     return getDevStore().settings;
   }
-  return directusRequest<OfficeSettings>("/items/office_settings", {
-    revalidate: 120,
-  });
+  const result = await directusRequest<OfficeSettings | OfficeSettings[]>(
+    "/items/office_settings",
+    { revalidate: 120 }
+  );
+  return Array.isArray(result) ? result[0] : result;
 }
 
 export async function getPageBySlug(slug: string): Promise<PageContent | null> {
@@ -170,10 +173,11 @@ export async function getPublishedAnnouncements(): Promise<Announcement[]> {
         )
       );
   }
-  return directusRequest<Announcement[]>(
+  const items = await directusRequest<Announcement[]>(
     `/items/announcements?filter[status][_eq]=published&sort=-published_at`,
     { revalidate: 60 }
   );
+  return items.filter((a) => !a.scheduled_for || a.scheduled_for <= now);
 }
 
 export async function getPublishedOffers(): Promise<Offer[]> {
@@ -308,6 +312,24 @@ export async function getAdminDashboardStats(): Promise<DashboardStats> {
     totalVideos: videos.length,
     pendingApprovals: approvals.length,
   };
+}
+
+export async function getPendingApprovalsCountForRole(
+  role: UserRole
+): Promise<number> {
+  const cfg = getCmsConfig();
+  const requests = cfg.useDevFallback
+    ? getDevStore().approvalRequests.filter((r) => r.status === "pending")
+    : await directusRequest<ApprovalRequest[]>(
+        "/items/approval_requests?filter[status][_eq]=pending"
+      );
+
+  if (role === "MEDIA_MANAGER") {
+    return requests.filter(
+      (r) => r.entity_type === "media_asset" || r.entity_type === "video"
+    ).length;
+  }
+  return requests.length;
 }
 
 export async function getAllAnnouncementsAdmin(): Promise<Announcement[]> {
@@ -556,6 +578,7 @@ export async function deleteEntity(
       history_milestones: store.historyMilestones,
     };
     const list = map[collection];
+    if (!list) return;
     const idx = list.findIndex((x) => x.id === id);
     if (idx >= 0) list.splice(idx, 1);
     return;

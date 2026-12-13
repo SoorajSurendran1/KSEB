@@ -28,6 +28,7 @@ export function PhotoGalleryManager({
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
 
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const [titleMl, setTitleMl] = useState("");
   const [titleEn, setTitleEn] = useState("");
@@ -35,6 +36,28 @@ export function PhotoGalleryManager({
   const [descEn, setDescEn] = useState("");
   const [fileUrl, setFileUrl] = useState("/images/gallery-substation.svg");
   const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const resetForm = () => {
+    setEditingId(null);
+    setCategoryId(categories[0]?.id ?? "");
+    setTitleMl("");
+    setTitleEn("");
+    setDescMl("");
+    setDescEn("");
+    setFileUrl("/images/gallery-substation.svg");
+  };
+
+  const loadForEdit = (p: MediaAsset) => {
+    setEditingId(p.id);
+    setCategoryId(p.category_id);
+    setTitleMl(p.title_ml);
+    setTitleEn(p.title_en);
+    setDescMl(p.description_ml);
+    setDescEn(p.description_en);
+    setFileUrl(p.file_url);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -52,51 +75,55 @@ export function PhotoGalleryManager({
   };
 
   const savePhoto = async (status: ContentStatus) => {
-    const cat = categories.find((c) => c.id === categoryId) ?? categories[0];
-    const res = await fetch("/api/admin/content", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        collection: "media_assets",
-        data: {
-          category_id: cat.id,
-          category_ml: cat.name_ml,
-          category_en: cat.name_en,
-          title_ml: titleMl,
-          title_en: titleEn,
-          description_ml: descMl,
-          description_en: descEn,
-          alt_ml: titleMl,
-          alt_en: titleEn,
-          file_url: fileUrl,
-          thumbnail_url: fileUrl,
-          status,
-        },
-      }),
-    });
-    const json = (await res.json()) as { data?: MediaAsset; error?: string };
-    if (!res.ok) {
-      setMsg(json.error || "Save failed");
-      return;
-    }
-    if (status === "pending_approval" && json.data) {
-      await fetch("/api/admin/approvals", {
+    setSaving(true);
+    setMsg(null);
+    try {
+      const cat = categories.find((c) => c.id === categoryId) ?? categories[0];
+      const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "submit",
-          entity_type: "media_asset",
-          entity_id: json.data.id,
-          entity_title: titleEn || titleMl,
+          collection: "media_assets",
+          data: {
+            ...(editingId ? { id: editingId } : {}),
+            category_id: cat.id,
+            category_ml: cat.name_ml,
+            category_en: cat.name_en,
+            title_ml: titleMl,
+            title_en: titleEn,
+            description_ml: descMl,
+            description_en: descEn,
+            alt_ml: titleMl,
+            alt_en: titleEn,
+            file_url: fileUrl,
+            thumbnail_url: fileUrl,
+            status,
+          },
         }),
       });
+      const json = (await res.json()) as { data?: MediaAsset; error?: string };
+      if (!res.ok) {
+        setMsg(json.error || "Save failed");
+        return;
+      }
+      if (status === "pending_approval" && json.data) {
+        await fetch("/api/admin/approvals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "submit",
+            entity_type: "media_asset",
+            entity_id: json.data.id,
+            entity_title: titleEn || titleMl,
+          }),
+        });
+      }
+      resetForm();
+      setMsg("Photo asset saved.");
+      router.refresh();
+    } finally {
+      setSaving(false);
     }
-    setTitleMl("");
-    setTitleEn("");
-    setDescMl("");
-    setDescEn("");
-    setMsg("Photo asset saved.");
-    router.refresh();
   };
 
   const handleDelete = async (id: string) => {
@@ -114,7 +141,14 @@ export function PhotoGalleryManager({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Upload Photo Asset</CardTitle>
+          <CardTitle className="flex items-center justify-between gap-2">
+            <span>{editingId ? "Edit Photo Asset" : "Upload Photo Asset"}</span>
+            {editingId && (
+              <Button type="button" size="sm" variant="outline" onClick={resetForm}>
+                New Photo
+              </Button>
+            )}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {msg && (
@@ -140,7 +174,7 @@ export function PhotoGalleryManager({
             </div>
             <div className="flex items-end">
               <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D7E0D9] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#EEF2EE]">
-                <Upload className="h-4 w-4 text-[#164B70]" aria-hidden="true" />
+                <Upload className="h-4 w-4 shrink-0 text-[#164B70]" aria-hidden="true" />
                 <span>Select Image (JPEG/PNG/WebP/AVIF)</span>
                 <input
                   type="file"
@@ -170,16 +204,16 @@ export function PhotoGalleryManager({
           />
 
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="outline" onClick={() => savePhoto("draft")}>
+            <Button type="button" variant="outline" disabled={saving} onClick={() => savePhoto("draft")}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Save Draft</span>
             </Button>
-            <Button type="button" variant="secondary" onClick={() => savePhoto("pending_approval")}>
+            <Button type="button" variant="secondary" disabled={saving} onClick={() => savePhoto("pending_approval")}>
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>Submit for Approval</span>
             </Button>
             {canPublish && (
-              <Button type="button" onClick={() => savePhoto("published")}>
+              <Button type="button" disabled={saving} onClick={() => savePhoto("published")}>
                 <span>Publish Photo</span>
               </Button>
             )}
@@ -203,14 +237,24 @@ export function PhotoGalleryManager({
               <CardContent className="space-y-2 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <Badge variant="default">{p.status}</Badge>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => handleDelete(p.id)}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </Button>
+                  <div className="flex gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => loadForEdit(p)}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => handleDelete(p.id)}
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
                 </div>
                 <p className="font-semibold text-[#17231D]">{p.title_en}</p>
                 <p className="text-xs text-[#526259]">{p.title_ml}</p>
@@ -234,60 +278,95 @@ export function VideoGalleryManager({
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
 
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const [titleMl, setTitleMl] = useState("");
   const [titleEn, setTitleEn] = useState("");
   const [descMl, setDescMl] = useState("");
   const [descEn, setDescEn] = useState("");
-  const [videoUrl, setVideoUrl] = useState("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+  const [videoUrl, setVideoUrl] = useState("");
   const [duration, setDuration] = useState("03:30");
   const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const saveVideo = async (status: ContentStatus) => {
-    const cat = categories.find((c) => c.id === categoryId) ?? categories[0];
-    const res = await fetch("/api/admin/content", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        collection: "videos",
-        data: {
-          category_id: cat.id,
-          category_ml: cat.name_ml,
-          category_en: cat.name_en,
-          title_ml: titleMl,
-          title_en: titleEn,
-          description_ml: descMl,
-          description_en: descEn,
-          video_url: videoUrl,
-          thumbnail_url: "/images/gallery-safety.svg",
-          duration_label: duration,
-          status,
-        },
-      }),
-    });
-    const json = (await res.json()) as { data?: VideoItem; error?: string };
-    if (!res.ok) {
-      setMsg(json.error || "Save failed");
-      return;
-    }
-    if (status === "pending_approval" && json.data) {
-      await fetch("/api/admin/approvals", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "submit",
-          entity_type: "video",
-          entity_id: json.data.id,
-          entity_title: titleEn || titleMl,
-        }),
-      });
-    }
+  const resetForm = () => {
+    setEditingId(null);
+    setCategoryId(categories[0]?.id ?? "");
     setTitleMl("");
     setTitleEn("");
     setDescMl("");
     setDescEn("");
-    setMsg("Video item saved.");
-    router.refresh();
+    setVideoUrl("");
+    setDuration("03:30");
+  };
+
+  const loadForEdit = (v: VideoItem) => {
+    setEditingId(v.id);
+    setCategoryId(v.category_id);
+    setTitleMl(v.title_ml);
+    setTitleEn(v.title_en);
+    setDescMl(v.description_ml);
+    setDescEn(v.description_en);
+    setVideoUrl(v.video_url);
+    setDuration(v.duration_label);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const pickVideoThumb = (catId: string) => {
+    if (catId === "gc-infra") return "/images/gallery-substation.svg";
+    if (catId === "gc-events") return "/images/gallery-solar.svg";
+    return "/images/gallery-safety.svg";
+  };
+
+  const saveVideo = async (status: ContentStatus) => {
+    setSaving(true);
+    setMsg(null);
+    try {
+      const cat = categories.find((c) => c.id === categoryId) ?? categories[0];
+      const res = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          collection: "videos",
+          data: {
+            ...(editingId ? { id: editingId } : {}),
+            category_id: cat.id,
+            category_ml: cat.name_ml,
+            category_en: cat.name_en,
+            title_ml: titleMl,
+            title_en: titleEn,
+            description_ml: descMl,
+            description_en: descEn,
+            video_url: videoUrl,
+            thumbnail_url: pickVideoThumb(cat.id),
+            duration_label: duration,
+            status,
+          },
+        }),
+      });
+      const json = (await res.json()) as { data?: VideoItem; error?: string };
+      if (!res.ok) {
+        setMsg(json.error || "Save failed");
+        return;
+      }
+      if (status === "pending_approval" && json.data) {
+        await fetch("/api/admin/approvals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "submit",
+            entity_type: "video",
+            entity_id: json.data.id,
+            entity_title: titleEn || titleMl,
+          }),
+        });
+      }
+      resetForm();
+      setMsg("Video item saved.");
+      router.refresh();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -305,7 +384,14 @@ export function VideoGalleryManager({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Add Video Item</CardTitle>
+          <CardTitle className="flex items-center justify-between gap-2">
+            <span>{editingId ? "Edit Video Item" : "Add Video Item"}</span>
+            {editingId && (
+              <Button type="button" size="sm" variant="outline" onClick={resetForm}>
+                New Video
+              </Button>
+            )}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {msg && (
@@ -335,6 +421,7 @@ export function VideoGalleryManager({
                 type="url"
                 value={videoUrl}
                 onChange={(e) => setVideoUrl(e.target.value)}
+                placeholder="https://www.youtube-nocookie.com/embed/..."
               />
             </div>
             <div className="space-y-1.5">
@@ -364,16 +451,16 @@ export function VideoGalleryManager({
           />
 
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="outline" onClick={() => saveVideo("draft")}>
+            <Button type="button" variant="outline" disabled={saving} onClick={() => saveVideo("draft")}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Save Draft</span>
             </Button>
-            <Button type="button" variant="secondary" onClick={() => saveVideo("pending_approval")}>
+            <Button type="button" variant="secondary" disabled={saving} onClick={() => saveVideo("pending_approval")}>
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>Submit for Approval</span>
             </Button>
             {canPublish && (
-              <Button type="button" onClick={() => saveVideo("published")}>
+              <Button type="button" disabled={saving} onClick={() => saveVideo("published")}>
                 <span>Publish Video</span>
               </Button>
             )}
@@ -394,14 +481,24 @@ export function VideoGalleryManager({
                   <p className="font-semibold text-[#17231D]">{v.title_en}</p>
                   <p className="text-xs text-[#526259]">{v.title_ml}</p>
                 </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="destructive"
-                  onClick={() => handleDelete(v.id)}
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </Button>
+                <div className="flex gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => loadForEdit(v)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => handleDelete(v.id)}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ))}

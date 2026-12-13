@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ExternalLink, Save } from "lucide-react";
+import { ExternalLink, Save, Send } from "lucide-react";
 import { BilingualField } from "@/components/admin/bilingual-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +18,8 @@ export function PagesManager({
 }) {
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
-  const page = initialPages[0];
+  const [selectedSlug, setSelectedSlug] = useState(initialPages[0]?.slug ?? "");
+  const page = initialPages.find((p) => p.slug === selectedSlug) ?? initialPages[0];
 
   const [titleMl, setTitleMl] = useState(page?.title_ml ?? "");
   const [titleEn, setTitleEn] = useState(page?.title_en ?? "");
@@ -27,6 +28,7 @@ export function PagesManager({
   const [bodyMl, setBodyMl] = useState(page?.body_ml ?? "");
   const [bodyEn, setBodyEn] = useState(page?.body_en ?? "");
   const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   if (!page) {
     return (
@@ -38,45 +40,92 @@ export function PagesManager({
     );
   }
 
+  const handleSelectPage = (slug: string) => {
+    setSelectedSlug(slug);
+    const next = initialPages.find((p) => p.slug === slug);
+    if (!next) return;
+    setTitleMl(next.title_ml);
+    setTitleEn(next.title_en);
+    setSubMl(next.subtitle_ml);
+    setSubEn(next.subtitle_en);
+    setBodyMl(next.body_ml);
+    setBodyEn(next.body_en);
+    setMsg(null);
+  };
+
   const savePage = async (status: ContentStatus) => {
-    const res = await fetch("/api/admin/content", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        collection: "pages",
-        data: {
-          id: page.id,
-          slug: page.slug,
-          title_ml: titleMl,
-          title_en: titleEn,
-          subtitle_ml: subMl,
-          subtitle_en: subEn,
-          body_ml: bodyMl,
-          body_en: bodyEn,
-          status,
-        },
-      }),
-    });
-    if (!res.ok) {
-      const json = (await res.json()) as { error?: string };
-      setMsg(json.error || "Save failed");
-      return;
+    setSaving(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          collection: "pages",
+          data: {
+            id: page.id,
+            slug: page.slug,
+            title_ml: titleMl,
+            title_en: titleEn,
+            subtitle_ml: subMl,
+            subtitle_en: subEn,
+            body_ml: bodyMl,
+            body_en: bodyEn,
+            status,
+          },
+        }),
+      });
+      const json = (await res.json()) as { data?: PageContent; error?: string };
+      if (!res.ok) {
+        setMsg(json.error || "Save failed");
+        return;
+      }
+      if (status === "pending_approval" && json.data) {
+        await fetch("/api/admin/approvals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "submit",
+            entity_type: "page",
+            entity_id: json.data.id,
+            entity_title: titleEn || `/${page.slug}`,
+          }),
+        });
+      }
+      setMsg("Page content updated.");
+      router.refresh();
+    } finally {
+      setSaving(false);
     }
-    setMsg("Page content updated.");
-    router.refresh();
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center justify-between gap-2">
+        <CardTitle className="flex flex-wrap items-center justify-between gap-2">
           <span>Edit Page: /{page.slug}</span>
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/${page.slug}`} target="_blank">
-              <span>Preview Page</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {initialPages.length > 1 && (
+              <select
+                aria-label="Select page"
+                value={page.slug}
+                onChange={(e) => handleSelectPage(e.target.value)}
+                className="min-h-[38px] rounded-lg border border-[#D7E0D9] bg-white px-3 text-sm font-medium"
+              >
+                {initialPages.map((p) => (
+                  <option key={p.id} value={p.slug}>
+                    /{p.slug} — {p.title_en}
+                  </option>
+                ))}
+              </select>
+            )}
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/${page.slug}`} target="_blank">
+                <span>Preview Page</span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -109,13 +158,17 @@ export function PagesManager({
           multiline
           required
         />
-        <div className="flex gap-3">
-          <Button type="button" variant="outline" onClick={() => savePage("draft")}>
+        <div className="flex flex-wrap gap-3">
+          <Button type="button" variant="outline" disabled={saving} onClick={() => savePage("draft")}>
             <Save className="h-4 w-4" aria-hidden="true" />
             <span>Save Draft</span>
           </Button>
+          <Button type="button" variant="secondary" disabled={saving} onClick={() => savePage("pending_approval")}>
+            <Send className="h-4 w-4" aria-hidden="true" />
+            <span>Submit for Approval</span>
+          </Button>
           {canPublish && (
-            <Button type="button" onClick={() => savePage("published")}>
+            <Button type="button" disabled={saving} onClick={() => savePage("published")}>
               <span>Publish Page</span>
             </Button>
           )}

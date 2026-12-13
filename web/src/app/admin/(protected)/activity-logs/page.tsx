@@ -1,6 +1,7 @@
 import React from "react";
 import { Activity } from "lucide-react";
 import { getActivityLogsAdmin } from "@/lib/cms/client";
+import { formatTimestampIST } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -37,7 +38,7 @@ export default async function AdminActivityLogsPage() {
                 </p>
               </div>
               <span className="text-xs font-medium text-[#526259]">
-                {new Date(log.created_at).toLocaleString()}
+                {formatTimestampIST(log.created_at)}
               </span>
             </div>
           ))}

@@ -66,6 +66,8 @@ export type AnnouncementCategory =
   | "office_update"
   | "safety";
 
+export type AnnouncementSource = "section_custom" | "kseb_official";
+
 export interface Announcement {
   id: string;
   title_ml: string;
@@ -75,6 +77,8 @@ export interface Announcement {
   body_ml: string;
   body_en: string;
   category: AnnouncementCategory;
+  source_type?: AnnouncementSource;
+  external_url?: string | null;
   is_urgent: boolean;
   published_at: string | null;
   scheduled_for: string | null;
@@ -101,6 +105,7 @@ export interface Offer {
   featured_image_url: string | null;
   document_url: string | null;
   document_name: string | null;
+  external_url?: string | null;
   start_date: string;
   expiry_date: string;
   status: ContentStatus;

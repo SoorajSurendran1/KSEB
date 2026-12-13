@@ -21,25 +21,31 @@ export function SettingsManager({
 
   const [form, setForm] = useState(initialSettings);
   const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
     setMsg(null);
-    const res = await fetch("/api/admin/content", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        collection: "office_settings",
-        data: form,
-      }),
-    });
-    const json = (await res.json()) as { error?: string };
-    if (!res.ok) {
-      setMsg(json.error || "Update failed");
-      return;
+    try {
+      const res = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          collection: "office_settings",
+          data: form,
+        }),
+      });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setMsg(json.error || "Update failed");
+        return;
+      }
+      setMsg("Office settings updated.");
+      router.refresh();
+    } finally {
+      setSaving(false);
     }
-    setMsg("Office settings updated.");
-    router.refresh();
   };
 
   return (
@@ -120,17 +126,32 @@ export function SettingsManager({
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-semibold">
-              Official Logo URL (e.g. /images/kseb-official-logo.png or Directus asset URL)
-            </label>
-            <Input
-              value={form.logo_url ?? ""}
-              placeholder="/images/kseb-official-logo.png"
-              onChange={(e) =>
-                setForm({ ...form, logo_url: e.target.value || null })
-              }
-            />
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold">
+                Official Logo URL (e.g. /images/kseb-official-logo.svg or Directus asset URL)
+              </label>
+              <Input
+                value={form.logo_url ?? ""}
+                placeholder="/images/kseb-official-logo.svg"
+                onChange={(e) =>
+                  setForm({ ...form, logo_url: e.target.value || null })
+                }
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold">
+                Map Embed URL (OpenStreetMap Embed)
+              </label>
+              <Input
+                type="url"
+                value={form.map_embed_url ?? ""}
+                placeholder="https://www.openstreetmap.org/export/embed.html?..."
+                onChange={(e) =>
+                  setForm({ ...form, map_embed_url: e.target.value || null })
+                }
+              />
+            </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
@@ -167,9 +188,9 @@ export function SettingsManager({
           </div>
 
           {isSuperAdmin ? (
-            <Button type="submit">
+            <Button type="submit" disabled={saving}>
               <Save className="h-4 w-4" aria-hidden="true" />
-              <span>Save Settings</span>
+              <span>{saving ? "Saving..." : "Save Settings"}</span>
             </Button>
           ) : (
             <p className="text-xs text-[#B54708]">

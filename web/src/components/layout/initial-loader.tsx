@@ -48,7 +48,7 @@ export function InitialLoader({ settings }: { settings: OfficeSettings }) {
       role="status"
       aria-live="polite"
       aria-label={t.common.loading}
-      className={`kseb-services-strip fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center text-white transition-opacity duration-300 ${
+      className={`kseb-primary-gradient fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center text-white transition-opacity duration-300 ${
         fading ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >

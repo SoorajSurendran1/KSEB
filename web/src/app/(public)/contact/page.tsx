@@ -22,7 +22,7 @@ export default async function ContactPage() {
         title={{ ml: dictionary.ml.contact.title, en: dictionary.en.contact.title }}
         subtitle={{ ml: dictionary.ml.contact.subtitle, en: dictionary.en.contact.subtitle }}
       />
-      <div className="w-full px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
         <ContactContent settings={settings} faqs={faqs} />
       </div>
     </div>

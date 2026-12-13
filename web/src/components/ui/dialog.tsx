@@ -34,7 +34,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[var(--kseb-border)] bg-[var(--kseb-surface)] p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto",
+        "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-1.5rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--kseb-border)] bg-[var(--kseb-surface)] p-4 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto",
         className
       )}
       {...props}
@@ -57,7 +57,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold text-[var(--kseb-text)] pr-10", className)}
+    className={cn("text-base font-semibold text-[var(--kseb-text)] pr-12 sm:text-lg", className)}
     {...props}
   />
 ));

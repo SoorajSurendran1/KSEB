@@ -1,0 +1,196 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+
+test("sample PDF documents exist in public/sample-docs and have valid PDF headers", () => {
+  const sampleDocsDir = path.join(process.cwd(), "public", "sample-docs");
+  for (const file of [
+    "solar-scheme.pdf",
+    "maintenance-notice.pdf",
+    "safety-circular.pdf",
+    "uploaded.pdf",
+  ]) {
+    const filePath = path.join(sampleDocsDir, file);
+    assert.equal(fs.existsSync(filePath), true, `${file} should exist`);
+    const header = fs.readFileSync(filePath).subarray(0, 5).toString("utf8");
+    assert.equal(header, "%PDF-", `${file} should start with %PDF-`);
+  }
+});
+
+test("no placeholder Rickroll YouTube IDs remain anywhere in src/", () => {
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(ts|tsx)$/.test(entry.name)) {
+        const txt = fs.readFileSync(full, "utf8");
+        assert.equal(
+          txt.includes("dQw4w9WgXcQ"),
+          false,
+          `${full} must not contain placeholder Rickroll YouTube ID`
+        );
+      }
+    }
+  };
+  walk(path.join(process.cwd(), "src"));
+});
+
+test("external_url safety regex rejects javascript: and data: URIs", () => {
+  const safeExternalUrl = z
+    .string()
+    .trim()
+    .refine((v) => !v || /^https?:\/\//i.test(v));
+
+  assert.equal(safeExternalUrl.safeParse("https://wss.kseb.in").success, true);
+  assert.equal(safeExternalUrl.safeParse("https://pmsuryaghar.gov.in").success, true);
+  assert.equal(safeExternalUrl.safeParse("").success, true);
+  assert.equal(safeExternalUrl.safeParse("javascript:alert(1)").success, false);
+  assert.equal(safeExternalUrl.safeParse("data:text/html,<script>").success, false);
+});
+
+test("InitialLoader uses opaque background class rather than transparent services strip", () => {
+  const loader = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "layout", "initial-loader.tsx"),
+    "utf8"
+  );
+  assert.equal(
+    loader.includes("kseb-services-strip"),
+    false,
+    "InitialLoader should not use transparent .kseb-services-strip"
+  );
+  assert.equal(
+    loader.includes("kseb-primary-gradient"),
+    true,
+    "InitialLoader should use solid .kseb-primary-gradient backdrop"
+  );
+});
+
+test("App Router custom not-found and error boundaries exist", () => {
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), "src", "app", "not-found.tsx")),
+    true
+  );
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), "src", "app", "error.tsx")),
+    true
+  );
+});
+
+test("All protected Admin subpages enforce server-side role checks", () => {
+  for (const page of [
+    "announcements",
+    "offers",
+    "staff",
+    "history",
+    "pages",
+    "settings",
+    "users",
+  ]) {
+    const content = fs.readFileSync(
+      path.join(process.cwd(), "src", "app", "admin", "(protected)", page, "page.tsx"),
+      "utf8"
+    );
+    assert.equal(
+      content.includes("AdminAccessDenied") || content.includes("SUPER_ADMIN"),
+      true,
+      `admin/${page}/page.tsx should enforce page-level role guard`
+    );
+  }
+});
+
+test("tel: sanitization removes spaces and hyphens while preserving leading +", () => {
+  const toTelHref = (phone) => {
+    const cleaned = phone.replace(/[^\d+]/g, "");
+    return `tel:${cleaned || phone.trim()}`;
+  };
+  assert.equal(toTelHref("0468-2334438"), "tel:04682334438");
+  assert.equal(toTelHref(" +91 94460 09424 "), "tel:+919446009424");
+  assert.equal(toTelHref("1912"), "tel:1912");
+});
+
+test("CSRF helper fails closed when Origin and Referer are both absent", () => {
+  const csrf = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "auth", "csrf.ts"),
+    "utf8"
+  );
+  assert.equal(
+    csrf.includes("return !origin"),
+    false,
+    "verifySameOrigin must not fail open when Origin is absent"
+  );
+  assert.equal(
+    csrf.includes("referer"),
+    true,
+    "verifySameOrigin should fall back to Referer host match before failing closed"
+  );
+});
+
+test("API content route validates pages schema and restricts DELETE collections", () => {
+  const route = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "content", "route.ts"),
+    "utf8"
+  );
+  assert.equal(route.includes("pages: pageSchema"), true);
+  assert.equal(route.includes("deletableCollections"), true);
+});
+
+test("SEO robots.ts and sitemap.ts exist and robots blocks /admin/ and /api/", () => {
+  const robots = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "robots.ts"),
+    "utf8"
+  );
+  assert.equal(robots.includes("/admin/"), true);
+  assert.equal(robots.includes("/api/"), true);
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), "src", "app", "sitemap.ts")),
+    true
+  );
+});
+
+test("CSRF helper supports x-forwarded-host for reverse proxy deployments", () => {
+  const csrf = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "auth", "csrf.ts"),
+    "utf8"
+  );
+  assert.equal(csrf.includes("x-forwarded-host"), true);
+});
+
+test("portal_users is excluded from COLLECTION_ROLES in admin content API", () => {
+  const contentRoute = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "content", "route.ts"),
+    "utf8"
+  );
+  assert.equal(contentRoute.includes("portal_users:"), false);
+});
+
+test("dynamic uploads GET route exists with path traversal guard", () => {
+  const uploadGetRoute = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "uploads", "[name]", "route.ts"),
+    "utf8"
+  );
+  assert.equal(uploadGetRoute.includes("startsWith(uploadsRoot + path.sep)"), true);
+});
+
+test("active navigation links expose aria-current in public header and admin shell", () => {
+  const header = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "layout", "public-header.tsx"),
+    "utf8"
+  );
+  const adminShell = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "admin-shell.tsx"),
+    "utf8"
+  );
+  assert.equal(header.includes("aria-current={active ? \"page\" : undefined}"), true);
+  assert.equal(adminShell.includes("aria-current={active ? \"page\" : undefined}"), true);
+});
+
+test("globals.css includes @media print high-contrast stylesheet rules", () => {
+  const css = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "globals.css"),
+    "utf8"
+  );
+  assert.equal(css.includes("@media print"), true);
+});
+

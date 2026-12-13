@@ -1,7 +1,16 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Image as ImageIcon, Info, Play, Video as VideoIcon } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Image as ImageIcon,
+  Info,
+  Play,
+  Video as VideoIcon,
+} from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { pickLocalized } from "@/lib/i18n/dictionary";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +22,48 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { GalleryCategory, MediaAsset, VideoItem } from "@/types/cms";
+
+const VIDEO_GUIDES: Record<
+  string,
+  {
+    steps_ml: string[];
+    steps_en: string[];
+    portalUrl?: string;
+    portalLabel_ml?: string;
+    portalLabel_en?: string;
+  }
+> = {
+  "/guides/elcb-safety": {
+    steps_ml: [
+      "1. പ്രധാന ഡിസ്ട്രിബ്യൂഷൻ ബോർഡിലെ ELCB / RCCB സ്വിച്ച് കണ്ടെത്തുക.",
+      "2. ഉപകരണത്തിലെ 'T' (Test) ബട്ടൺ മാസത്തിലൊരിക്കൽ അമർത്തുക.",
+      "3. സ്വിച്ച് ഉടൻ 'OFF' ആകുന്നുവെങ്കിൽ സുരക്ഷാ സംവിധാനം കൃത്യമായി പ്രവർത്തിക്കുന്നു; ഇല്ലെങ്കിൽ ലൈസൻസുള്ള ഇലക്ട്രീഷ്യനെ കൊണ്ട് പരിശോധിപ്പിക്കുക.",
+    ],
+    steps_en: [
+      "1. Locate the ELCB / RCCB breaker inside your main distribution board.",
+      "2. Press the marked 'T' (Test) button once every month.",
+      "3. Confirm the breaker trips to OFF immediately; if it fails to trip, have a licensed electrician inspect it.",
+    ],
+    portalUrl: "https://kseb.in",
+    portalLabel_ml: "കെ.എസ്.ഇ.ബി. സുരക്ഷാ മാർഗ്ഗനിർദ്ദേശങ്ങൾ",
+    portalLabel_en: "KSEB Safety Guidelines",
+  },
+  "/guides/solar-net-metering": {
+    steps_ml: [
+      "1. pmsuryaghar.gov.in പോർട്ടലിൽ KSEB കൺസ്യൂമർ നമ്പർ ഉപയോഗിച്ച് രജിസ്റ്റർ ചെയ്യുക.",
+      "2. KSEB സെക്ഷൻ ഓഫീസിൽ നിന്നുള്ള ഫീസിബിലിറ്റി അംഗീകാരത്തിന് ശേഷം സോളാർ പ്ലാന്റ് സ്ഥാപിക്കുക.",
+      "3. ബൈ-ഡയറക്ഷണൽ നെറ്റ് മീറ്റർ കമ്മീഷൻ ചെയ്തതിന് ശേഷം അധിക വൈദ്യുതിക്ക് ബിൽ ക്രെഡിറ്റ് ലഭിക്കും.",
+    ],
+    steps_en: [
+      "1. Register on pmsuryaghar.gov.in with your 13-digit KSEB consumer number.",
+      "2. Receive section feasibility approval and install rooftop panels via an empanelled vendor.",
+      "3. Complete bi-directional net-meter commissioning for automatic solar export credits.",
+    ],
+    portalUrl: "https://pmsuryaghar.gov.in",
+    portalLabel_ml: "PM Surya Ghar പോർട്ടൽ സന്ദർശിക്കുക",
+    portalLabel_en: "Visit PM Surya Ghar Portal",
+  },
+};
 
 export function GalleryBrowser({
   categories,
@@ -30,6 +81,11 @@ export function GalleryBrowser({
   const [categoryId, setCategoryId] = useState<string>("all");
   const [activePhoto, setActivePhoto] = useState<MediaAsset | null>(null);
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
 
   const filteredPhotos = useMemo(() => {
     if (categoryId === "all") return photos;
@@ -66,13 +122,14 @@ export function GalleryBrowser({
   return (
     <div className="space-y-6">
       {/* Tabs & Category Filters */}
-      <div className="flex flex-col gap-4 rounded-xl border border-[#D7E0D9] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[#D7E0D9] bg-white p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
         <div className="flex gap-2" role="tablist">
           <Button
             type="button"
             role="tab"
             aria-selected={tab === "photos"}
             variant={tab === "photos" ? "default" : "outline"}
+            className="rounded-full"
             onClick={() => setTab("photos")}
           >
             <ImageIcon className="h-4 w-4" aria-hidden="true" />
@@ -83,6 +140,7 @@ export function GalleryBrowser({
             role="tab"
             aria-selected={tab === "videos"}
             variant={tab === "videos" ? "secondary" : "outline"}
+            className="rounded-full"
             onClick={() => setTab("videos")}
           >
             <VideoIcon className="h-4 w-4" aria-hidden="true" />
@@ -95,6 +153,7 @@ export function GalleryBrowser({
             type="button"
             size="sm"
             variant={categoryId === "all" ? "default" : "outline"}
+            className="rounded-full"
             onClick={() => setCategoryId("all")}
           >
             {t.gallery.allCategories}
@@ -105,6 +164,7 @@ export function GalleryBrowser({
               type="button"
               size="sm"
               variant={categoryId === cat.id ? "default" : "outline"}
+              className="rounded-full"
               onClick={() => setCategoryId(cat.id)}
             >
               {pickLocalized(
@@ -134,7 +194,7 @@ export function GalleryBrowser({
                   key={photo.id}
                   type="button"
                   onClick={() => setActivePhoto(photo)}
-                  className="group overflow-hidden rounded-xl border border-[#D7E0D9] bg-white text-left shadow-xs transition-colors hover:border-[#176B45] cursor-pointer"
+                  className="group overflow-hidden rounded-2xl border border-[#D7E0D9] bg-white text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#176B45]/45 hover:shadow-md cursor-pointer"
                 >
                   <div className="aspect-[3/2] w-full overflow-hidden bg-[#EEF2EE]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -263,7 +323,22 @@ export function GalleryBrowser({
                   lang
                 )}
               </DialogTitle>
-              <div className="overflow-hidden rounded-lg bg-[#EEF2EE]">
+              <div
+                className="overflow-hidden rounded-lg bg-[#EEF2EE] touch-pan-y"
+                onTouchStart={(e) => {
+                  touchStartX.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  const startX = touchStartX.current;
+                  const endX = e.changedTouches[0]?.clientX;
+                  touchStartX.current = null;
+                  if (startX == null || endX == null || filteredPhotos.length <= 1) return;
+                  const delta = endX - startX;
+                  if (Math.abs(delta) >= 45) {
+                    stepPhoto(delta < 0 ? 1 : -1);
+                  }
+                }}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={activePhoto.file_url}
@@ -285,6 +360,12 @@ export function GalleryBrowser({
                 </p>
                 {filteredPhotos.length > 1 && (
                   <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[11px] text-[#64736A] sm:hidden">
+                      {lang === "ml" ? "സ്വൈപ്പ്" : "Swipe"}
+                    </span>
+                    <span className="rounded-full bg-[#EEF2EE] px-2.5 py-1 text-xs font-semibold text-[#526259]">
+                      {activePhotoIndex + 1} / {filteredPhotos.length}
+                    </span>
                     <Button
                       type="button"
                       size="icon"
@@ -326,19 +407,66 @@ export function GalleryBrowser({
                   lang
                 )}
               </DialogTitle>
-              <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
-                <iframe
-                  src={activeVideo.video_url}
-                  title={pickLocalized(
-                    activeVideo as unknown as Record<string, unknown>,
-                    "title",
-                    lang
+              {activeVideo.video_url.startsWith("/guides/") &&
+              VIDEO_GUIDES[activeVideo.video_url] ? (
+                <div className="space-y-4 rounded-xl border border-[#D7E0D9] bg-[#F7F9F7] p-4">
+                  <div className="overflow-hidden rounded-lg bg-[#17231D]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={activeVideo.thumbnail_url}
+                      alt={pickLocalized(
+                        activeVideo as unknown as Record<string, unknown>,
+                        "title",
+                        lang
+                      )}
+                      className="aspect-video w-full object-cover"
+                    />
+                  </div>
+                  <ul className="space-y-2.5 text-sm text-[#17231D]">
+                    {(lang === "ml"
+                      ? VIDEO_GUIDES[activeVideo.video_url].steps_ml
+                      : VIDEO_GUIDES[activeVideo.video_url].steps_en
+                    ).map((step) => (
+                      <li key={step} className="flex items-start gap-2.5">
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#176B45]"
+                          aria-hidden="true"
+                        />
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {VIDEO_GUIDES[activeVideo.video_url].portalUrl && (
+                    <a
+                      href={VIDEO_GUIDES[activeVideo.video_url].portalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#176B45] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#125637] sm:text-sm"
+                    >
+                      <span>
+                        {lang === "ml"
+                          ? VIDEO_GUIDES[activeVideo.video_url].portalLabel_ml
+                          : VIDEO_GUIDES[activeVideo.video_url].portalLabel_en}
+                      </span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
                   )}
-                  className="h-full w-full"
-                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
+                </div>
+              ) : (
+                <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
+                  <iframe
+                    src={activeVideo.video_url}
+                    title={pickLocalized(
+                      activeVideo as unknown as Record<string, unknown>,
+                      "title",
+                      lang
+                    )}
+                    className="h-full w-full"
+                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              )}
               <p className="text-sm text-[#526259]">
                 {pickLocalized(
                   activeVideo as unknown as Record<string, unknown>,

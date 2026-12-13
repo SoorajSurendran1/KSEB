@@ -12,9 +12,29 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { pickLocalized } from "@/lib/i18n/dictionary";
-import { splitPhoneNumbers } from "@/lib/utils";
+import { splitPhoneNumbers, toTelHref } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FaqItem, OfficeSettings } from "@/types/cms";
+
+function getDirectionsUrl(embedUrl?: string | null): string {
+  const fallback =
+    "https://www.openstreetmap.org/?mlat=9.265&mlon=76.813#map=15/9.265/76.813";
+  if (!embedUrl) return fallback;
+  try {
+    const parsed = new URL(embedUrl);
+    const bbox = parsed.searchParams.get("bbox");
+    if (!bbox) return fallback;
+    const nums = bbox.split(",").map(Number);
+    if (nums.length === 4 && nums.every((n) => Number.isFinite(n))) {
+      const midLon = ((nums[0] + nums[2]) / 2).toFixed(5);
+      const midLat = ((nums[1] + nums[3]) / 2).toFixed(5);
+      return `https://www.openstreetmap.org/?mlat=${midLat}&mlon=${midLon}#map=15/${midLat}/${midLon}`;
+    }
+  } catch {
+    // Use default office map link if embed URL is malformed
+  }
+  return fallback;
+}
 
 export function ContactContent({
   settings,
@@ -29,7 +49,7 @@ export function ContactContent({
     <div className="space-y-8">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Contact Details */}
-        <Card className="lg:col-span-6">
+        <Card className="rounded-2xl border-[#D7E0D9] shadow-xs lg:col-span-6">
           <CardHeader>
             <CardTitle>{t.contact.title}</CardTitle>
           </CardHeader>
@@ -77,7 +97,7 @@ export function ContactContent({
                     <React.Fragment key={num}>
                       {idx > 0 && <span aria-hidden="true">/</span>}
                       <a
-                        href={`tel:${num}`}
+                        href={toTelHref(num)}
                         className="font-semibold text-[#164B70] hover:underline"
                       >
                         {num}
@@ -119,7 +139,7 @@ export function ContactContent({
 
         {/* Official Consumer Services & Map */}
         <div className="space-y-6 lg:col-span-6">
-          <Card className="border-[#C0D5E4] bg-[#F7F9F7]">
+          <Card className="rounded-2xl border-[#C0D5E4] bg-white shadow-xs">
             <CardHeader>
               <CardTitle className="text-[#164B70]">
                 {t.contact.officialServicesTitle}
@@ -134,7 +154,7 @@ export function ContactContent({
                   href={settings.official_bill_payment_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[44px] items-center justify-between rounded-lg border border-[#D7E0D9] bg-white px-4 py-2.5 text-sm font-semibold text-[#176B45] hover:bg-[#E6F2EC]"
+                  className="flex min-h-[44px] items-center justify-between rounded-full border border-[#D7E0D9] bg-[#F7F9F7] px-5 py-2.5 text-sm font-semibold text-[#176B45] transition-colors hover:border-[#176B45]/40 hover:bg-[#E6F2EC]"
                 >
                   <span>{t.home.services.billPay}</span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -143,7 +163,7 @@ export function ContactContent({
                   href={settings.official_consumer_portal_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[44px] items-center justify-between rounded-lg border border-[#D7E0D9] bg-white px-4 py-2.5 text-sm font-semibold text-[#164B70] hover:bg-[#E7EFF5]"
+                  className="flex min-h-[44px] items-center justify-between rounded-full border border-[#D7E0D9] bg-[#F7F9F7] px-5 py-2.5 text-sm font-semibold text-[#164B70] transition-colors hover:border-[#164B70]/40 hover:bg-[#E7EFF5]"
                 >
                   <span>{t.home.services.newConnection}</span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -152,7 +172,7 @@ export function ContactContent({
                   href={settings.official_complaint_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[44px] items-center justify-between rounded-lg border border-[#D7E0D9] bg-white px-4 py-2.5 text-sm font-semibold text-[#B54708] hover:bg-[#FDF5DE]"
+                  className="flex min-h-[44px] items-center justify-between rounded-full border border-[#D7E0D9] bg-[#F7F9F7] px-5 py-2.5 text-sm font-semibold text-[#B54708] transition-colors hover:border-[#E8B84A] hover:bg-[#FDF5DE]"
                 >
                   <span>{t.home.services.complaint}</span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -162,14 +182,24 @@ export function ContactContent({
           </Card>
 
           {settings.map_embed_url && (
-            <Card className="overflow-hidden">
-              <CardHeader className="pb-3">
+            <Card className="overflow-hidden rounded-2xl border-[#D7E0D9] shadow-xs">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
                 <CardTitle className="text-base">{t.contact.mapTitle}</CardTitle>
+                <a
+                  href={getDirectionsUrl(settings.map_embed_url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F2EC] px-3 py-1 text-xs font-semibold text-[#176B45] transition-colors hover:bg-[#176B45] hover:text-white"
+                >
+                  <span>{lang === "ml" ? "മാപ്പിൽ തുറക്കുക" : "Open Directions"}</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
               </CardHeader>
               <CardContent className="p-0">
                 <iframe
                   title={t.contact.mapTitle}
                   src={settings.map_embed_url}
+                  sandbox="allow-scripts allow-same-origin"
                   className="h-64 w-full border-0"
                   loading="lazy"
                 />

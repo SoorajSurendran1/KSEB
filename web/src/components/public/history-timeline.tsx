@@ -26,14 +26,14 @@ export function HistoryTimeline({
   }
 
   return (
-    <div className="relative space-y-6 before:absolute before:left-5 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#D7E0D9] sm:before:left-8">
+    <div className="relative space-y-6 before:absolute before:left-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#D7E0D9] sm:before:left-8">
       {milestones.map((item) => (
-        <div key={item.id} className="relative pl-12 sm:pl-20">
-          <div className="absolute left-0 top-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#176B45] text-xs font-bold text-white shadow-xs sm:h-16 sm:w-16 sm:text-base">
+        <div key={item.id} className="relative pl-11 sm:pl-20">
+          <div className="absolute left-0 top-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#176B45] text-[11px] font-bold text-white shadow-xs sm:h-16 sm:w-16 sm:text-base">
             {item.year}
           </div>
 
-          <Card>
+          <Card className="rounded-2xl border-[#D7E0D9] shadow-xs transition-all duration-200 hover:border-[#176B45]/45 hover:shadow-md">
             <CardContent className="grid gap-5 p-5 sm:p-6 md:grid-cols-12">
               <div className={item.photo_url ? "md:col-span-8 space-y-3" : "md:col-span-12 space-y-3"}>
                 <h2 className="text-lg font-bold text-[#17231D] sm:text-xl">
@@ -64,8 +64,8 @@ export function HistoryTimeline({
               </div>
 
               {item.photo_url && (
-                <div className="md:col-span-4">
-                  <div className="aspect-[3/2] overflow-hidden rounded-lg border border-[#D7E0D9] bg-[#EEF2EE]">
+                <div className="sm:max-w-sm md:col-span-4 md:max-w-none">
+                  <div className="aspect-[3/2] overflow-hidden rounded-xl border border-[#D7E0D9] bg-[#EEF2EE]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.photo_url}

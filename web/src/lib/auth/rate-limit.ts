@@ -14,6 +14,15 @@ function getStore(): Map<string, RateBucket> {
   return globalThis.__ksebRateLimitStore;
 }
 
+function pruneExpired(store: Map<string, RateBucket>, now: number) {
+  if (store.size < 200) return;
+  for (const [k, bucket] of store.entries()) {
+    if (bucket.resetAt <= now) {
+      store.delete(k);
+    }
+  }
+}
+
 export function checkRateLimit(
   key: string,
   maxRequests = 15,
@@ -21,6 +30,8 @@ export function checkRateLimit(
 ): { allowed: boolean; retryAfterSec: number } {
   const store = getStore();
   const now = Date.now();
+  pruneExpired(store, now);
+
   const existing = store.get(key);
 
   if (!existing || existing.resetAt <= now) {

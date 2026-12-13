@@ -1,7 +1,7 @@
 import React from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
-import { getAdminDashboardStats } from "@/lib/cms/client";
+import { getPendingApprovalsCountForRole } from "@/lib/cms/client";
 import { AdminShell } from "@/components/admin/admin-shell";
 
 export default async function AdminProtectedLayout({
@@ -14,10 +14,10 @@ export default async function AdminProtectedLayout({
     redirect("/admin/login");
   }
 
-  const stats = await getAdminDashboardStats();
+  const pendingApprovalsCount = await getPendingApprovalsCountForRole(user.role);
 
   return (
-    <AdminShell user={user} pendingApprovalsCount={stats.pendingApprovals}>
+    <AdminShell user={user} pendingApprovalsCount={pendingApprovalsCount}>
       {children}
     </AdminShell>
   );

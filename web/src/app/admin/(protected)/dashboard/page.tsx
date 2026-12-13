@@ -14,6 +14,7 @@ import {
   getAdminDashboardStats,
   getApprovalRequestsAdmin,
 } from "@/lib/cms/client";
+import { formatTimestampIST } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ApprovalQueue } from "@/components/admin/approval-queue";
@@ -28,28 +29,37 @@ export default async function AdminDashboardPage() {
     getActivityLogsAdmin(),
   ]);
 
+  const isEditorial =
+    user?.role === "SUPER_ADMIN" ||
+    user?.role === "EDITOR" ||
+    user?.role === "APPROVER";
+
   const widgets = [
-    {
-      label: "Total Announcements",
-      value: stats.totalAnnouncements,
-      href: "/admin/announcements",
-      icon: Megaphone,
-      color: "text-[#176B45] bg-[#E6F2EC]",
-    },
-    {
-      label: "Active Offers",
-      value: stats.activeOffers,
-      href: "/admin/offers",
-      icon: Sparkles,
-      color: "text-[#164B70] bg-[#E7EFF5]",
-    },
-    {
-      label: "Total Employees",
-      value: stats.totalEmployees,
-      href: "/admin/staff",
-      icon: Users,
-      color: "text-[#176B45] bg-[#E6F2EC]",
-    },
+    ...(isEditorial
+      ? [
+          {
+            label: "Total Announcements",
+            value: stats.totalAnnouncements,
+            href: "/admin/announcements",
+            icon: Megaphone,
+            color: "text-[#176B45] bg-[#E6F2EC]",
+          },
+          {
+            label: "Active Offers",
+            value: stats.activeOffers,
+            href: "/admin/offers",
+            icon: Sparkles,
+            color: "text-[#164B70] bg-[#E7EFF5]",
+          },
+          {
+            label: "Total Employees",
+            value: stats.totalEmployees,
+            href: "/admin/staff",
+            icon: Users,
+            color: "text-[#176B45] bg-[#E6F2EC]",
+          },
+        ]
+      : []),
     {
       label: "Gallery Images",
       value: stats.galleryImages,
@@ -104,7 +114,18 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Approval Queue */}
-      {user && <ApprovalQueue requests={approvals} userRole={user.role} />}
+      {user && (
+        <ApprovalQueue
+          requests={
+            user.role === "MEDIA_MANAGER"
+              ? approvals.filter(
+                  (a) => a.entity_type === "media_asset" || a.entity_type === "video"
+                )
+              : approvals
+          }
+          userRole={user.role}
+        />
+      )}
 
       {/* Recent Activity */}
       <Card>
@@ -135,7 +156,7 @@ export default async function AdminDashboardPage() {
                   </p>
                 </div>
                 <Badge variant="muted" className="self-start sm:self-center">
-                  {new Date(log.created_at).toLocaleString()}
+                  {formatTimestampIST(log.created_at)}
                 </Badge>
               </div>
             ))}

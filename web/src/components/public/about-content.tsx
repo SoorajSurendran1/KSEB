@@ -21,8 +21,8 @@ export function AboutContent({
   return (
     <div className="space-y-8">
       {page && (
-        <div className="rounded-2xl border border-[#D7E0D9] bg-white p-6 sm:p-8">
-          <div className="space-y-4 text-base text-[#17231D] leading-relaxed whitespace-pre-line">
+        <div className="rounded-2xl border border-[#D7E0D9] bg-white p-6 shadow-xs sm:p-8">
+          <div className="max-w-4xl space-y-4 text-base text-[#17231D] leading-relaxed whitespace-pre-line">
             {pickLocalized(
               page as unknown as Record<string, unknown>,
               "body",
@@ -34,7 +34,7 @@ export function AboutContent({
 
       {page && (
         <div className="grid gap-6 md:grid-cols-2">
-          <Card className="border-[#BFE0CE]">
+          <Card className="rounded-2xl border-[#BFE0CE] shadow-xs">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-[#176B45]">
                 <Compass className="h-5 w-5" aria-hidden="true" />
@@ -50,7 +50,7 @@ export function AboutContent({
             </CardContent>
           </Card>
 
-          <Card className="border-[#C0D5E4]">
+          <Card className="rounded-2xl border-[#C0D5E4] shadow-xs">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-[#164B70]">
                 <Eye className="h-5 w-5" aria-hidden="true" />
@@ -69,13 +69,14 @@ export function AboutContent({
       )}
 
       {photos.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {photos.slice(0, 3).map((p) => (
-            <div
+            <Link
               key={p.id}
-              className="overflow-hidden rounded-xl border border-[#D7E0D9] bg-white"
+              href="/gallery"
+              className="group overflow-hidden rounded-2xl border border-[#D7E0D9] bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#176B45]/45 hover:shadow-md"
             >
-              <div className="aspect-[3/2] bg-[#EEF2EE]">
+              <div className="aspect-[3/2] overflow-hidden bg-[#EEF2EE]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={p.thumbnail_url}
@@ -85,23 +86,23 @@ export function AboutContent({
                     lang
                   )}
                   loading="lazy"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
               </div>
-              <p className="p-3 text-sm font-medium text-[#17231D]">
+              <p className="p-3 text-sm font-semibold text-[#17231D] group-hover:text-[#176B45] transition-colors">
                 {pickLocalized(
                   p as unknown as Record<string, unknown>,
                   "title",
                   lang
                 )}
               </p>
-            </div>
+            </Link>
           ))}
         </div>
       )}
 
       <div>
-        <Button asChild variant="secondary">
+        <Button asChild variant="secondary" className="rounded-full">
           <Link href="/history">
             <History className="h-4 w-4" aria-hidden="true" />
             <span>{t.home.viewHistory}</span>

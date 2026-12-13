@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -26,18 +26,59 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { SessionUser } from "@/lib/auth/session";
+import type { UserRole } from "@/types/cms";
 
-const ADMIN_NAV = [
+const ADMIN_NAV: {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  roles?: UserRole[];
+}[] = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
-  { href: "/admin/offers", label: "Offers & Schemes", icon: Sparkles },
-  { href: "/admin/staff", label: "Staff Directory", icon: Users },
+  {
+    href: "/admin/announcements",
+    label: "Announcements",
+    icon: Megaphone,
+    roles: ["SUPER_ADMIN", "EDITOR", "APPROVER"],
+  },
+  {
+    href: "/admin/offers",
+    label: "Offers & Schemes",
+    icon: Sparkles,
+    roles: ["SUPER_ADMIN", "EDITOR", "APPROVER"],
+  },
+  {
+    href: "/admin/staff",
+    label: "Staff Directory",
+    icon: Users,
+    roles: ["SUPER_ADMIN", "EDITOR", "APPROVER"],
+  },
   { href: "/admin/gallery", label: "Photo Gallery", icon: ImageIcon },
   { href: "/admin/videos", label: "Videos", icon: Video },
-  { href: "/admin/history", label: "Office History", icon: History },
-  { href: "/admin/pages", label: "Pages", icon: FileText },
-  { href: "/admin/users", label: "Users & Roles", icon: UserCog },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+  {
+    href: "/admin/history",
+    label: "Office History",
+    icon: History,
+    roles: ["SUPER_ADMIN", "EDITOR", "APPROVER"],
+  },
+  {
+    href: "/admin/pages",
+    label: "Pages",
+    icon: FileText,
+    roles: ["SUPER_ADMIN", "EDITOR", "APPROVER"],
+  },
+  {
+    href: "/admin/users",
+    label: "Users & Roles",
+    icon: UserCog,
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    href: "/admin/settings",
+    label: "Settings",
+    icon: Settings,
+    roles: ["SUPER_ADMIN"],
+  },
   { href: "/admin/activity-logs", label: "Activity Logs", icon: Activity },
 ];
 
@@ -53,6 +94,17 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sidebarOpen]);
+  const activeNavLabel =
+    ADMIN_NAV.find((item) => pathname.startsWith(item.href))?.label ?? "Dashboard";
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -99,13 +151,14 @@ export function AdminShell({
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Admin navigation">
-          {ADMIN_NAV.map((item) => {
+          {ADMIN_NAV.filter((item) => !item.roles || item.roles.includes(user.role)).map((item) => {
             const Icon = item.icon;
             const active = pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 onClick={() => setSidebarOpen(false)}
                 className={cn(
                   "flex min-h-[42px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
@@ -154,8 +207,11 @@ export function AdminShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="text-base font-bold text-[#17231D] sm:text-lg">
-              Office Content Management
+            <h1 className="truncate text-sm font-bold text-[#17231D] sm:text-lg">
+              <span className="sm:hidden">{activeNavLabel}</span>
+              <span className="hidden sm:inline">
+                Office Content Management • {activeNavLabel}
+              </span>
             </h1>
           </div>
 

@@ -15,6 +15,15 @@ export const announcementSchema = z.object({
   body_ml: z.string().min(2).max(10000),
   body_en: z.string().min(2).max(10000),
   category: z.enum(["notice", "power_outage", "circular", "office_update", "safety"]),
+  source_type: z.enum(["section_custom", "kseb_official"]).default("section_custom").optional(),
+  external_url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => !v || /^https?:\/\//i.test(v), "Must be a valid http/https URL")
+    .nullable()
+    .optional()
+    .or(z.literal("")),
   is_urgent: z.boolean().default(false),
   scheduled_for: z.string().nullable().optional(),
   expires_at: z.string().nullable().optional(),
@@ -37,6 +46,14 @@ export const offerSchema = z.object({
   expiry_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   document_url: z.string().max(500).nullable().optional(),
   document_name: z.string().max(255).nullable().optional(),
+  external_url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => !v || /^https?:\/\//i.test(v), "Must be a valid http/https URL")
+    .nullable()
+    .optional()
+    .or(z.literal("")),
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
 });
 
@@ -87,7 +104,14 @@ export const videoSchema = z.object({
   title_en: z.string().min(2).max(200),
   description_ml: z.string().max(1000).default(""),
   description_en: z.string().max(1000).default(""),
-  video_url: z.string().url().max(500),
+  video_url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (v) => /^https:\/\/.+/.test(v) || /^\/guides\/[a-z0-9-]+$/.test(v),
+      "Must be an https:// embed URL or internal /guides/ identifier"
+    ),
   thumbnail_url: z.string().min(1).max(500),
   duration_label: z.string().max(16).default("03:00"),
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
@@ -107,6 +131,23 @@ export const historySchema = z.object({
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
 });
 
+export const pageSchema = z.object({
+  id: z.string().optional(),
+  slug: z.string().min(1).max(100),
+  title_ml: z.string().min(2).max(300),
+  title_en: z.string().min(2).max(300),
+  subtitle_ml: z.string().max(600).default(""),
+  subtitle_en: z.string().max(600).default(""),
+  body_ml: z.string().min(2).max(20000),
+  body_en: z.string().min(2).max(20000),
+  mission_ml: z.string().max(2000).optional(),
+  mission_en: z.string().max(2000).optional(),
+  vision_ml: z.string().max(2000).optional(),
+  vision_en: z.string().max(2000).optional(),
+  banner_image_url: z.string().max(500).nullable().optional(),
+  status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
+});
+
 export const officeSettingsSchema = z.object({
   office_name_ml: z.string().min(2).max(200),
   office_name_en: z.string().min(2).max(200),
@@ -121,6 +162,13 @@ export const officeSettingsSchema = z.object({
   email: z.string().email().max(255),
   working_hours_ml: z.string().min(2).max(300),
   working_hours_en: z.string().min(2).max(300),
+  map_embed_url: z
+    .string()
+    .trim()
+    .max(600)
+    .refine((v) => !v || /^https:\/\//i.test(v), "Map URL must use https://")
+    .nullable()
+    .optional(),
   official_consumer_portal_url: z.string().url(),
   official_bill_payment_url: z.string().url(),
   official_complaint_url: z.string().url(),

@@ -6,9 +6,6 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Award,
-  BadgePercent,
-  BatteryCharging,
   Bell,
   Building2,
   ChevronDown,
@@ -17,7 +14,6 @@ import {
   ExternalLink,
   History,
   Image as ImageIcon,
-  Lightbulb,
   Mail,
   MapPin,
   Phone,
@@ -25,14 +21,12 @@ import {
   Plus,
   PlusCircle,
   ShieldAlert,
-  Sprout,
-  Sun,
   Users,
-  Zap,
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { pickLocalized } from "@/lib/i18n/dictionary";
-import { formatDate, splitPhoneNumbers } from "@/lib/utils";
+import { getOfferIcon } from "@/lib/offer-icons";
+import { formatDate, getTodayIST, splitPhoneNumbers, toTelHref } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import type {
   Announcement,
@@ -52,18 +46,6 @@ interface HomeContentProps {
   photos: MediaAsset[];
   videos: VideoItem[];
   milestones: HistoryMilestone[];
-}
-
-function getOfferIcon(offer: Offer) {
-  const text = `${offer.title_en} ${offer.title_ml} ${offer.description_en}`.toLowerCase();
-  if (/(solar|surya|rooftop|സോളാർ|സൂര്യ)/.test(text)) return Sun;
-  if (/(ots|settlement|arrear|waiver|rebate|subsidy|കുടിശ്ശിക|ഇളവ്)/.test(text))
-    return BadgePercent;
-  if (/(agricultur|pump|farm|irrigation|കാർഷിക|പമ്പ്)/.test(text)) return Sprout;
-  if (/(ev\b|electric vehicle|charging|ചാർജിംഗ്)/.test(text)) return BatteryCharging;
-  if (/(led|bulb|lighting|appliance|ബൾബ്)/.test(text)) return Lightbulb;
-  if (/(power|energy|electricity|വൈദ്യുതി)/.test(text)) return Zap;
-  return Award;
 }
 
 export function HomeContent({
@@ -153,6 +135,8 @@ export function HomeContent({
             src="/images/kumbazha-hero-desktop.jpg"
             alt=""
             aria-hidden="true"
+            fetchPriority="high"
+            decoding="async"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
           />
         </picture>
@@ -165,11 +149,11 @@ export function HomeContent({
               "linear-gradient(180deg, rgba(23,35,29,0.58) 0%, rgba(23,35,29,0.22) 48%, rgba(6,48,35,0.52) 100%)",
           }}
         />
-        <div className="relative z-10 flex w-full flex-col justify-between gap-4 px-4 pb-5 sm:gap-10 sm:px-8 sm:pb-10 lg:min-h-[450px] lg:gap-12 lg:px-12 lg:pb-12 xl:px-16">
-          {/* Top Row: Clean Hero Landscape on Left + Desktop Top-Right Tagline/CTAs */}
-          <div className="flex flex-col items-start justify-end gap-5 lg:flex-row">
-            {/* Desktop-only top-right tagline & CTAs (on mobile these appear logically BELOW the H1) */}
-            <div className="hidden max-w-md space-y-4 lg:block lg:text-left">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-4 px-4 pb-5 sm:gap-8 sm:px-8 sm:pb-10 md:min-h-[380px] lg:min-h-[450px] lg:gap-12 lg:px-12 lg:pb-12 xl:px-16">
+          {/* Top Row: Clean Hero Landscape on Left + Desktop/Tablet Top-Right Tagline/CTAs */}
+          <div className="flex flex-col items-start justify-end gap-5 md:flex-row">
+            {/* Desktop/Tablet top-right tagline & CTAs (on mobile <768px these appear logically BELOW the H1) */}
+            <div className="hidden max-w-md space-y-4 md:block md:text-left">
               <p className="text-base leading-relaxed text-white/95">
                 {tagline}
               </p>
@@ -231,20 +215,20 @@ export function HomeContent({
               </div>
 
               {/* Mobile-only tagline & CTAs in logical order right below Title */}
-              <div className="space-y-3.5 pt-1 lg:hidden">
+              <div className="space-y-3.5 pt-1 md:hidden">
                 <p className="max-w-md text-sm leading-relaxed text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)] sm:text-base">
                   {tagline}
                 </p>
                 <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
                   <Link
                     href="/offers"
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#DCE6D3] px-4 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:bg-white sm:px-5 sm:text-sm"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#DCE6D3] px-3.5 py-2 text-center text-xs leading-tight font-semibold text-[#17231D] transition-colors hover:bg-white sm:px-5 sm:text-sm"
                   >
                     <span>{t.home.heroCtaPrimary}</span>
                   </Link>
                   <Link
                     href="/news"
-                    className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white backdrop-blur-xs transition-colors sm:px-5 sm:text-sm ${
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-center text-xs leading-tight font-semibold text-white backdrop-blur-xs transition-colors sm:gap-2 sm:px-5 sm:text-sm ${
                       urgentAnnouncement?.is_urgent
                         ? "border border-[#FCA5A5]/75 bg-[#991B1B]/80 hover:bg-[#B42318]"
                         : "border border-white/50 bg-white/10 hover:bg-white/20"
@@ -260,7 +244,7 @@ export function HomeContent({
             <a
               href="#quick-services"
               aria-label="Scroll to quick services"
-              className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/10 text-white backdrop-blur-xs transition-colors hover:bg-white/20 sm:inline-flex"
+              className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/10 text-white backdrop-blur-xs transition-colors hover:bg-white/20 md:inline-flex"
             >
               <ArrowDown className="h-5 w-5" aria-hidden="true" />
             </a>
@@ -273,7 +257,7 @@ export function HomeContent({
             id="quick-services"
             className="pt-2 pb-5 sm:py-7"
           >
-          <div className="grid w-full grid-cols-2 gap-2.5 px-4 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-4 sm:px-8 lg:gap-5 lg:px-12 xl:px-16">
+          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-2.5 px-4 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-4 sm:px-8 lg:gap-5 lg:px-12 xl:px-16">
             <a
               href={settings.official_bill_payment_url}
               target="_blank"
@@ -353,9 +337,9 @@ export function HomeContent({
       {/* Light Surface Section Below */}
       <div className="kseb-subtle-gradient">
           {/* 4B. Bento Consumer Hub */}
-          <section className="w-full px-4 pt-5 pb-10 sm:px-8 sm:py-14 lg:px-12 xl:px-16">
-        <div className="grid items-center gap-7 sm:gap-10 lg:grid-cols-12">
-          <div className="flex flex-col justify-between gap-6 sm:gap-8 lg:col-span-5">
+          <section className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-10 sm:px-8 sm:py-14 lg:px-12 xl:px-16">
+        <div className="grid items-center gap-7 sm:gap-10 md:grid-cols-12">
+          <div className="flex flex-col justify-between gap-6 sm:gap-8 md:col-span-5">
             <div className="space-y-4 sm:space-y-5">
               <h2 className="text-[1.65rem] font-extrabold tracking-[-0.035em] leading-[1.15] text-[#111312] sm:text-4xl lg:text-[2.85rem]">
                 {lang === "ml"
@@ -396,7 +380,7 @@ export function HomeContent({
             </div>
           </div>
 
-          <div className="space-y-4 lg:col-span-7">
+          <div className="space-y-4 md:col-span-7">
             <div
               className={`relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-3xl p-6 text-white sm:min-h-[250px] sm:p-8 ${
                 urgentAnnouncement?.is_urgent ? "" : "kseb-featured-gradient"
@@ -458,9 +442,9 @@ export function HomeContent({
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <Link
                 href="/about"
-                className="group flex min-h-[125px] flex-col justify-between rounded-2xl bg-[var(--kseb-sage)] p-4 text-[var(--kseb-ink)] transition-colors hover:bg-[var(--kseb-sage-hover)] sm:min-h-[155px] sm:rounded-3xl sm:p-6"
+                className="group flex min-h-[135px] flex-col justify-between rounded-2xl bg-[var(--kseb-sage)] p-4 text-[var(--kseb-ink)] transition-colors hover:bg-[var(--kseb-sage-hover)] sm:min-h-[155px] sm:rounded-3xl sm:p-6"
               >
-                <h3 className="text-sm font-bold tracking-tight sm:text-xl">
+                <h3 className="text-sm font-bold leading-snug tracking-tight sm:text-xl">
                   {t.about.title}
                 </h3>
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--kseb-surface)] text-[var(--kseb-ink)] shadow-xs sm:h-10 sm:w-10">
@@ -470,9 +454,9 @@ export function HomeContent({
 
               <Link
                 href="/contact"
-                className="group flex min-h-[125px] flex-col justify-between rounded-2xl bg-[var(--kseb-secondary)] p-4 text-white transition-colors hover:bg-[var(--kseb-secondary-hover)] sm:min-h-[155px] sm:rounded-3xl sm:p-6"
+                className="group flex min-h-[135px] flex-col justify-between rounded-2xl bg-[var(--kseb-secondary)] p-4 text-white transition-colors hover:bg-[var(--kseb-secondary-hover)] sm:min-h-[155px] sm:rounded-3xl sm:p-6"
               >
-                <h3 className="text-sm font-bold tracking-tight sm:text-xl">
+                <h3 className="text-sm font-bold leading-snug tracking-tight sm:text-xl">
                   {t.home.contactPreviewTitle}
                 </h3>
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--kseb-surface)] text-[var(--kseb-ink)] shadow-xs sm:h-10 sm:w-10">
@@ -485,7 +469,7 @@ export function HomeContent({
       </section>
 
       {/* 5. About Our Office + Big 3-Column Metrics */}
-      <section className="w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
+      <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-6">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
@@ -581,6 +565,7 @@ export function HomeContent({
 
       {/* 6. Current Schemes & Offers — Deep Forest Gradient + Translucent Glass Cards */}
       <section className="kseb-primary-gradient w-full px-4 py-12 text-white sm:px-8 sm:py-16 lg:px-12 xl:px-16">
+        <div className="mx-auto w-full max-w-[1440px]">
         <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-[#E8B84A]">
@@ -599,57 +584,81 @@ export function HomeContent({
           </Link>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
-          {offers.slice(0, 3).map((offer) => {
-            const OfferIcon = getOfferIcon(offer);
-            return (
-              <div
-                key={offer.id}
-                className="kseb-glass-surface flex flex-col justify-between rounded-2xl p-6 transition-colors hover:bg-white/15"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8B84A]/20 text-[#E8B84A]">
-                      <OfferIcon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="text-xs font-medium text-white/80">
-                      {formatDate(offer.expiry_date, lang)}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-white">
-                    {pickLocalized(
-                      offer as unknown as Record<string, unknown>,
-                      "title",
-                      lang
-                    )}
-                  </h3>
-                  <p className="text-sm text-white/85 line-clamp-3">
-                    {pickLocalized(
-                      offer as unknown as Record<string, unknown>,
-                      "description",
-                      lang
-                    )}
-                  </p>
-                </div>
-                <div className="pt-5">
-                  <Link
-                    href="/offers"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#DCE6D3] hover:text-white"
-                  >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E8B84A] text-[#17231D]">
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                    <span>{t.common.readMore}</span>
-                  </Link>
-                </div>
-              </div>
+        <p className="mb-3 text-xs font-medium text-white/70 sm:hidden">
+          {lang === "ml" ? "കൂടുതൽ കാണാൻ ഇടത്തോട്ട് സ്വൈപ്പ് ചെയ്യുക →" : "Swipe to explore schemes →"}
+        </p>
+
+        <div className="kseb-no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+          {(() => {
+            const today = getTodayIST();
+            const currentOffers = offers.filter(
+              (o) => o.status !== "archived" && o.expiry_date >= today
             );
-          })}
+            const displayOffers = (currentOffers.length > 0 ? currentOffers : offers).slice(0, 3);
+            return displayOffers.map((offer) => {
+              const OfferIcon = getOfferIcon(offer);
+              const isUpcoming = offer.start_date > today;
+              const statusLabel =
+                offer.expiry_date < today
+                  ? t.offers.statusExpired
+                  : isUpcoming
+                  ? t.offers.statusUpcoming
+                  : t.offers.statusActive;
+              return (
+                <div
+                  key={offer.id}
+                  className="kseb-glass-surface flex w-[84vw] max-w-[340px] shrink-0 snap-start flex-col justify-between rounded-2xl p-5 transition-colors hover:bg-white/15 sm:w-auto sm:max-w-none sm:p-6"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8B84A]/20 text-[#E8B84A]">
+                        <OfferIcon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#DCE6D3]">
+                          {statusLabel}
+                        </span>
+                        <span className="text-xs font-medium text-white/80">
+                          {formatDate(offer.expiry_date, lang)}
+                        </span>
+                      </div>
+                    </div>
+                    <h3 className="text-lg font-bold text-white">
+                      {pickLocalized(
+                        offer as unknown as Record<string, unknown>,
+                        "title",
+                        lang
+                      )}
+                    </h3>
+                    <p className="text-sm text-white/85 line-clamp-3">
+                      {pickLocalized(
+                        offer as unknown as Record<string, unknown>,
+                        "description",
+                        lang
+                      )}
+                    </p>
+                  </div>
+                  <div className="pt-5">
+                    <Link
+                      href="/offers"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#DCE6D3] hover:text-white"
+                    >
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E8B84A] text-[#17231D]">
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      <span>{t.common.readMore}</span>
+                    </Link>
+                  </div>
+                </div>
+              );
+            });
+          })()}
+        </div>
         </div>
       </section>
 
       {/* 7. Office Highlights Split Section with Accordion */}
-      <section className="w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
+      <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded-3xl border border-[#D7E0D9] bg-[#F7F9F7]">
@@ -719,7 +728,7 @@ export function HomeContent({
 
       {/* 8. Photo & Video Gallery Showcase — Deep Teal-Forest Gradient */}
       <section className="kseb-secondary-gradient border-y border-white/15 py-12 text-white sm:py-16">
-        <div className="w-full space-y-8 px-4 sm:px-8 lg:px-12 xl:px-16">
+        <div className="mx-auto w-full max-w-[1440px] space-y-8 px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="text-center space-y-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#E8B84A]">
               {t.nav.gallery}
@@ -729,12 +738,12 @@ export function HomeContent({
             </h2>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="kseb-no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
             {photos.slice(0, 3).map((photo) => (
               <Link
                 key={photo.id}
                 href="/gallery"
-                className="group space-y-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-xs transition-colors hover:bg-white/15"
+                className="group w-[80vw] max-w-[320px] shrink-0 snap-start space-y-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-xs transition-colors hover:bg-white/15 sm:w-auto sm:max-w-none"
               >
                 <div className="aspect-[4/3] overflow-hidden rounded-xl bg-black/20">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -771,7 +780,7 @@ export function HomeContent({
 
           {/* Video strip (click-to-open, never autoplays) */}
           {videos.length > 0 && (
-            <div className="grid gap-4 pt-2 sm:grid-cols-2">
+            <div className="grid gap-4 pt-2 md:grid-cols-2">
               {videos.slice(0, 2).map((video) => (
                 <Link
                   key={video.id}
@@ -832,7 +841,7 @@ export function HomeContent({
       </section>
 
       {/* 9. Meet Our Officers & Staff */}
-      <section className="w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
+      <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12 xl:px-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
@@ -887,7 +896,7 @@ export function HomeContent({
 
       {/* 10. Latest Announcements & Updates */}
       <section className="kseb-subtle-gradient border-t border-[var(--kseb-border)] py-12 sm:py-14">
-        <div className="w-full space-y-8 px-4 sm:px-8 lg:px-12 xl:px-16">
+        <div className="mx-auto w-full max-w-[1440px] space-y-8 px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="text-center space-y-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#64736A]">
               {t.nav.news}
@@ -897,7 +906,7 @@ export function HomeContent({
             </h2>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {announcements.slice(0, 3).map((item) => (
               <Link
                 key={item.id}
@@ -1012,7 +1021,7 @@ export function HomeContent({
                       <React.Fragment key={num}>
                         {idx > 0 && <span aria-hidden="true">/</span>}
                         <a
-                          href={`tel:${num}`}
+                          href={toTelHref(num)}
                           className="font-semibold text-[#17231D] hover:underline"
                         >
                           {num}

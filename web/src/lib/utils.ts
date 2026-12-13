@@ -16,7 +16,40 @@ export function formatDate(
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "Asia/Kolkata",
   }).format(date);
+}
+
+export function formatTimestampIST(isoDate: string | null | undefined): string {
+  if (!isoDate) return "";
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat("en-IN", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  }).format(date);
+}
+
+/**
+ * Returns today's YYYY-MM-DD date string in IST (Asia/Kolkata)
+ * so SSR and client lifecycle checks match across midnight UTC boundaries.
+ */
+export function getTodayIST(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "Asia/Kolkata",
+  }).formatToParts(new Date());
+  const y = parts.find((p) => p.type === "year")?.value ?? "2026";
+  const m = parts.find((p) => p.type === "month")?.value ?? "01";
+  const d = parts.find((p) => p.type === "day")?.value ?? "01";
+  return `${y}-${m}-${d}`;
 }
 
 export function splitPhoneNumbers(raw: string): string[] {
@@ -24,4 +57,12 @@ export function splitPhoneNumbers(raw: string): string[] {
     .split("/")
     .map((p) => p.trim())
     .filter(Boolean);
+}
+
+/**
+ * Strips whitespace, hyphens, and parentheses for RFC-compliant tel: URIs.
+ */
+export function toTelHref(phone: string): string {
+  const cleaned = phone.replace(/[^\d+]/g, "");
+  return `tel:${cleaned || phone.trim()}`;
 }

@@ -15,6 +15,7 @@ import {
   mediaSchema,
   offerSchema,
   officeSettingsSchema,
+  pageSchema,
   videoSchema,
 } from "@/lib/validation/schemas";
 import type { ContentStatus, UserRole } from "@/types/cms";
@@ -28,7 +29,6 @@ const COLLECTION_ROLES: Record<string, UserRole[]> = {
   media_assets: ["SUPER_ADMIN", "EDITOR", "APPROVER", "MEDIA_MANAGER"],
   videos: ["SUPER_ADMIN", "EDITOR", "APPROVER", "MEDIA_MANAGER"],
   office_settings: ["SUPER_ADMIN"],
-  portal_users: ["SUPER_ADMIN"],
 };
 
 function canPublishDirectly(role: UserRole): boolean {
@@ -104,6 +104,7 @@ export async function POST(req: NextRequest) {
     media_assets: mediaSchema,
     videos: videoSchema,
     history_milestones: historySchema,
+    pages: pageSchema,
   } as const;
 
   let validatedData: Record<string, unknown> = raw;
@@ -172,8 +173,19 @@ export async function DELETE(req: NextRequest) {
   const collection = searchParams.get("collection");
   const id = searchParams.get("id");
 
-  if (!collection || !id) {
-    return NextResponse.json({ error: "collection and id required" }, { status: 400 });
+  const deletableCollections = new Set([
+    "announcements",
+    "offers",
+    "employees",
+    "media_assets",
+    "videos",
+    "history_milestones",
+  ]);
+  if (!collection || !id || !deletableCollections.has(collection)) {
+    return NextResponse.json(
+      { error: "Valid deletable collection and id required" },
+      { status: 400 }
+    );
   }
 
   if (

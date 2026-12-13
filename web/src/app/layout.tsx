@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import React, { Suspense } from "react";
 import { Plus_Jakarta_Sans, Noto_Sans_Malayalam } from "next/font/google";
 import "./globals.css";
@@ -19,6 +19,10 @@ const notoMalayalam = Noto_Sans_Malayalam({
   variable: "--font-noto-malayalam",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  themeColor: "#176B45",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -47,10 +51,12 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[#F7F9F7] text-[#17231D] antialiased">
-        <Suspense fallback={null}>
-          <NavigationLoader />
-        </Suspense>
-        <LanguageProvider initialLang={lang}>{children}</LanguageProvider>
+        <LanguageProvider initialLang={lang}>
+          <Suspense fallback={null}>
+            <NavigationLoader />
+          </Suspense>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

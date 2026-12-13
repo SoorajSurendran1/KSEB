@@ -20,6 +20,7 @@ export function HistoryManager({
   const router = useRouter();
   const canPublish = userRole === "SUPER_ADMIN" || userRole === "APPROVER";
 
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [year, setYear] = useState(2026);
   const [titleMl, setTitleMl] = useState("");
   const [titleEn, setTitleEn] = useState("");
@@ -28,54 +29,83 @@ export function HistoryManager({
   const [achMl, setAchMl] = useState("");
   const [achEn, setAchEn] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const saveMilestone = async (status: ContentStatus) => {
-    const res = await fetch("/api/admin/content", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        collection: "history_milestones",
-        data: {
-          year: Number(year),
-          title_ml: titleMl,
-          title_en: titleEn,
-          description_ml: descMl,
-          description_en: descEn,
-          achievement_ml: achMl,
-          achievement_en: achEn,
-          sort_order: Number(year),
-          status,
-        },
-      }),
-    });
-    const json = (await res.json()) as { data?: HistoryMilestone; error?: string };
-    if (!res.ok) {
-      setMsg(json.error || "Save failed");
-      return;
-    }
-    if (status === "pending_approval" && json.data) {
-      await fetch("/api/admin/approvals", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "submit",
-          entity_type: "history_milestone",
-          entity_id: json.data.id,
-          entity_title: `${year}: ${titleEn || titleMl}`,
-        }),
-      });
-    }
+  const reset = () => {
+    setEditingId(null);
+    setYear(2026);
     setTitleMl("");
     setTitleEn("");
     setDescMl("");
     setDescEn("");
     setAchMl("");
     setAchEn("");
-    setMsg("Milestone saved.");
-    router.refresh();
+  };
+
+  const loadForEdit = (m: HistoryMilestone) => {
+    setEditingId(m.id);
+    setYear(m.year);
+    setTitleMl(m.title_ml);
+    setTitleEn(m.title_en);
+    setDescMl(m.description_ml);
+    setDescEn(m.description_en);
+    setAchMl(m.achievement_ml);
+    setAchEn(m.achievement_en);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const saveMilestone = async (status: ContentStatus) => {
+    setSaving(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          collection: "history_milestones",
+          data: {
+            ...(editingId ? { id: editingId } : {}),
+            year: Number(year),
+            title_ml: titleMl,
+            title_en: titleEn,
+            description_ml: descMl,
+            description_en: descEn,
+            achievement_ml: achMl,
+            achievement_en: achEn,
+            sort_order: Number(year),
+            status,
+          },
+        }),
+      });
+      const json = (await res.json()) as { data?: HistoryMilestone; error?: string };
+      if (!res.ok) {
+        setMsg(json.error || "Save failed");
+        return;
+      }
+      if (status === "pending_approval" && json.data) {
+        await fetch("/api/admin/approvals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "submit",
+            entity_type: "history_milestone",
+            entity_id: json.data.id,
+            entity_title: `${year}: ${titleEn || titleMl}`,
+          }),
+        });
+      }
+      reset();
+      setMsg("Milestone saved.");
+      router.refresh();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this historical milestone? This action is logged.")) {
+      return;
+    }
     const res = await fetch(
       `/api/admin/content?collection=history_milestones&id=${encodeURIComponent(id)}`,
       { method: "DELETE" }
@@ -87,7 +117,14 @@ export function HistoryManager({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Add Historical Milestone</CardTitle>
+          <CardTitle className="flex items-center justify-between gap-2">
+            <span>{editingId ? "Edit Historical Milestone" : "Add Historical Milestone"}</span>
+            {editingId && (
+              <Button type="button" size="sm" variant="outline" onClick={reset}>
+                New Milestone
+              </Button>
+            )}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {msg && (
@@ -130,16 +167,16 @@ export function HistoryManager({
             onEnChange={setAchEn}
           />
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="outline" onClick={() => saveMilestone("draft")}>
+            <Button type="button" variant="outline" disabled={saving} onClick={() => saveMilestone("draft")}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Save Draft</span>
             </Button>
-            <Button type="button" variant="secondary" onClick={() => saveMilestone("pending_approval")}>
+            <Button type="button" variant="secondary" disabled={saving} onClick={() => saveMilestone("pending_approval")}>
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>Submit for Approval</span>
             </Button>
             {canPublish && (
-              <Button type="button" onClick={() => saveMilestone("published")}>
+              <Button type="button" disabled={saving} onClick={() => saveMilestone("published")}>
                 <span>Publish Milestone</span>
               </Button>
             )}
@@ -155,7 +192,7 @@ export function HistoryManager({
           {initialMilestones.map((m) => (
             <div
               key={m.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] p-4"
+              className="flex flex-col gap-3 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <div className="flex items-center gap-2 mb-1">
@@ -165,16 +202,26 @@ export function HistoryManager({
                 <p className="font-semibold text-[#17231D]">{m.title_en}</p>
                 <p className="text-sm text-[#526259]">{m.title_ml}</p>
               </div>
-              {canPublish && (
+              <div className="flex gap-2">
                 <Button
                   type="button"
                   size="sm"
-                  variant="destructive"
-                  onClick={() => handleDelete(m.id)}
+                  variant="outline"
+                  onClick={() => loadForEdit(m)}
                 >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  Edit
                 </Button>
-              )}
+                {canPublish && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => handleDelete(m.id)}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
             </div>
           ))}
         </CardContent>
