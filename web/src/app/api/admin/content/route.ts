@@ -128,6 +128,11 @@ export async function POST(req: NextRequest) {
     validatedData.published_at = new Date().toISOString();
   }
 
+  const auditActorPatch =
+    collection === "pages"
+      ? { updated_by: user.id }
+      : { created_by: validatedData.created_by ?? user.id };
+
   const saved = await createOrUpdateEntity<{ id: string } & Record<string, unknown>>(
     collection as
       | "announcements"
@@ -140,7 +145,7 @@ export async function POST(req: NextRequest) {
       | "portal_users",
     {
       ...validatedData,
-      created_by: validatedData.created_by ?? user.id,
+      ...auditActorPatch,
     }
   );
 

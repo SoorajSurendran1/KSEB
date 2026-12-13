@@ -356,7 +356,7 @@ export function TeamDirectory({ employees }: { employees: Employee[] }) {
 
                       <CardContent className="flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
                         <div className="space-y-4">
-                          <div className="flex items-start justify-between gap-3">
+                          <div className="flex flex-col gap-2.5 min-[400px]:flex-row min-[400px]:items-start min-[400px]:justify-between min-[400px]:gap-3">
                             <div className="flex items-start gap-4 min-w-0">
                               <div
                                 className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 text-base font-extrabold shadow-xs ${accent.avatar}`}
@@ -406,7 +406,7 @@ export function TeamDirectory({ employees }: { employees: Employee[] }) {
 
                             <Badge
                               variant={accent.badge}
-                              className="shrink-0 rounded-full px-2.5 py-0.5"
+                              className="self-start shrink-0 rounded-full px-2.5 py-0.5"
                             >
                               {t.team.levelLabel} {emp.hierarchy_level}
                             </Badge>

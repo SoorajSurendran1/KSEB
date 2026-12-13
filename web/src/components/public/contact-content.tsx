@@ -183,13 +183,13 @@ export function ContactContent({
 
           {settings.map_embed_url && (
             <Card className="overflow-hidden rounded-2xl border-[#D7E0D9] shadow-xs">
-              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+              <CardHeader className="flex flex-col items-start gap-2.5 pb-3 min-[380px]:flex-row min-[380px]:items-center min-[380px]:justify-between">
                 <CardTitle className="text-base">{t.contact.mapTitle}</CardTitle>
                 <a
                   href={getDirectionsUrl(settings.map_embed_url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#E6F2EC] px-3.5 py-1.5 text-xs font-semibold text-[#176B45] transition-colors hover:bg-[#176B45] hover:text-white xl:min-h-[36px]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#E6F2EC] px-3.5 py-1.5 text-xs font-semibold text-[#176B45] transition-colors hover:bg-[#176B45] hover:text-white xl:min-h-[40px]"
                 >
                   <span>{lang === "ml" ? "മാപ്പിൽ തുറക്കുക" : "Open Directions"}</span>
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />

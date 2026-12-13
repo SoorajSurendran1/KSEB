@@ -1,4 +1,14 @@
 import { z } from "zod";
+import { isSafeAssetUrl } from "@/lib/utils";
+
+const safeAssetUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (v) => !v || isSafeAssetUrl(v),
+    "Must be a relative /path or http/https URL"
+  );
 
 export const loginSchema = z.object({
   email: z.string().email("Valid email is required").max(255),
@@ -27,7 +37,7 @@ export const announcementSchema = z.object({
   is_urgent: z.boolean().default(false),
   scheduled_for: z.string().nullable().optional(),
   expires_at: z.string().nullable().optional(),
-  attachment_url: z.string().max(500).nullable().optional(),
+  attachment_url: safeAssetUrl.nullable().optional().or(z.literal("")),
   attachment_name: z.string().max(255).nullable().optional(),
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
 });
@@ -44,7 +54,7 @@ export const offerSchema = z.object({
   procedure_en: z.string().min(2).max(4000),
   start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   expiry_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  document_url: z.string().max(500).nullable().optional(),
+  document_url: safeAssetUrl.nullable().optional().or(z.literal("")),
   document_name: z.string().max(255).nullable().optional(),
   external_url: z
     .string()
@@ -93,8 +103,8 @@ export const mediaSchema = z.object({
   description_en: z.string().max(1000).default(""),
   alt_ml: z.string().min(2).max(200),
   alt_en: z.string().min(2).max(200),
-  file_url: z.string().min(1).max(500),
-  thumbnail_url: z.string().min(1).max(500),
+  file_url: safeAssetUrl.refine((v) => v.length >= 1, "File URL is required"),
+  thumbnail_url: safeAssetUrl.refine((v) => v.length >= 1, "Thumbnail URL is required"),
   mime_type: z.string().max(100).default("image/jpeg").optional(),
   file_size_bytes: z.number().int().min(0).default(0).optional(),
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
@@ -117,7 +127,7 @@ export const videoSchema = z.object({
       (v) => /^https:\/\/.+/.test(v) || /^\/guides\/[a-z0-9-]+$/.test(v),
       "Must be an https:// embed URL or internal /guides/ identifier"
     ),
-  thumbnail_url: z.string().min(1).max(500),
+  thumbnail_url: safeAssetUrl.refine((v) => v.length >= 1, "Thumbnail URL is required"),
   duration_label: z.string().max(16).default("03:00"),
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
 });
@@ -131,7 +141,7 @@ export const historySchema = z.object({
   description_en: z.string().min(2).max(3000),
   achievement_ml: z.string().max(500).default(""),
   achievement_en: z.string().max(500).default(""),
-  photo_url: z.string().max(500).nullable().optional(),
+  photo_url: safeAssetUrl.nullable().optional().or(z.literal("")),
   sort_order: z.number().int().min(1).max(999).default(10),
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
 });
@@ -149,7 +159,7 @@ export const pageSchema = z.object({
   mission_en: z.string().max(2000).optional(),
   vision_ml: z.string().max(2000).optional(),
   vision_en: z.string().max(2000).optional(),
-  banner_image_url: z.string().max(500).nullable().optional(),
+  banner_image_url: safeAssetUrl.nullable().optional().or(z.literal("")),
   status: z.enum(["draft", "pending_approval", "approved", "published", "rejected", "archived"]).default("draft"),
 });
 
@@ -159,7 +169,7 @@ export const officeSettingsSchema = z.object({
   office_code: z.string().min(2).max(40),
   tagline_ml: z.string().min(2).max(300),
   tagline_en: z.string().min(2).max(300),
-  logo_url: z.string().max(500).nullable().optional(),
+  logo_url: safeAssetUrl.nullable().optional().or(z.literal("")),
   address_ml: z.string().min(2).max(500),
   address_en: z.string().min(2).max(500),
   phone_primary: z.string().min(4).max(40),

@@ -99,32 +99,32 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
             </h3>
             <ul className="space-y-0.5 text-sm text-white/80 xl:space-y-1">
               <li>
-                <Link href="/about" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
+                <Link href="/about" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[40px]">
                   {t.nav.about}
                 </Link>
               </li>
               <li>
-                <Link href="/offers" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
+                <Link href="/offers" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[40px]">
                   {t.nav.offers}
                 </Link>
               </li>
               <li>
-                <Link href="/team" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
+                <Link href="/team" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[40px]">
                   {t.nav.team}
                 </Link>
               </li>
               <li>
-                <Link href="/news" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
+                <Link href="/news" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[40px]">
                   {t.nav.news}
                 </Link>
               </li>
               <li>
-                <Link href="/gallery" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
+                <Link href="/gallery" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[40px]">
                   {t.nav.gallery}
                 </Link>
               </li>
               <li>
-                <Link href="/history" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[36px]">
+                <Link href="/history" className="flex min-h-[44px] items-center hover:text-white xl:min-h-[40px]">
                   {t.nav.history}
                 </Link>
               </li>
@@ -142,7 +142,7 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                   href={settings.official_bill_payment_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white xl:min-h-[36px]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white xl:min-h-[40px]"
                 >
                   <span>{t.home.services.billPay}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -153,7 +153,7 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                   href={settings.official_consumer_portal_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white xl:min-h-[36px]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white xl:min-h-[40px]"
                 >
                   <span>{t.home.services.newConnection}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
                   href={settings.official_complaint_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white xl:min-h-[36px]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white xl:min-h-[40px]"
                 >
                   <span>{t.home.services.complaint}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -222,7 +222,7 @@ export function PublicFooter({ settings }: { settings: OfficeSettings }) {
             </p>
             <Link
               href="/admin/login"
-              className="inline-flex min-h-[44px] items-center px-2 hover:text-white xl:min-h-[36px]"
+              className="inline-flex min-h-[44px] items-center px-2 hover:text-white xl:min-h-[40px]"
             >
               {t.nav.adminPortal}
             </Link>

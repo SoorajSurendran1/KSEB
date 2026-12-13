@@ -121,7 +121,7 @@ export function HomeContent({
   return (
     <div className="kseb-subtle-gradient">
       {/* 3. Hero Section — Full-Bleed Kerala Misty Hills & Substation Hero */}
-      <section className="kseb-hero-gradient relative w-full overflow-hidden pt-14 text-white sm:pt-24 lg:pt-28">
+      <section className="kseb-hero-gradient relative w-full overflow-hidden pt-20 text-white sm:pt-24 lg:pt-28">
         {/* Responsive Art-Directed Background Photograph (Mobile 9:16 / Tablet 4:3 / Desktop 16:9) */}
         <picture>
           <source
@@ -150,7 +150,7 @@ export function HomeContent({
               "linear-gradient(180deg, rgba(23,35,29,0.58) 0%, rgba(23,35,29,0.22) 48%, rgba(6,48,35,0.52) 100%)",
           }}
         />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-2 px-4 pb-2 sm:gap-6 sm:px-8 sm:pb-6 md:min-h-[300px] lg:min-h-[340px] lg:gap-8 lg:px-12 lg:pb-8 xl:min-h-[420px] xl:px-16">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-2 px-4 pb-2 sm:gap-6 sm:px-8 sm:pb-6 md:min-h-[240px] lg:min-h-[280px] lg:gap-8 lg:px-12 lg:pb-8 xl:min-h-[380px] xl:px-16">
           {/* Top Row: Clean Hero Landscape on Left + Desktop/Tablet Top-Right Tagline/CTAs */}
           <div className="flex flex-col items-start justify-end gap-5 md:flex-row">
             {/* Desktop/Tablet top-right tagline & CTAs (on mobile <768px these appear logically BELOW the H1) */}
@@ -200,17 +200,19 @@ export function HomeContent({
                     <span
                       key={emp.id}
                       title={emp.name_en}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#176B45] text-[11px] font-bold text-white sm:h-10 sm:w-10 sm:text-xs"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#176B45] text-[11px] font-bold text-white sm:h-10 sm:w-10 sm:text-xs"
                     >
                       {emp.name_en.charAt(0)}
                     </span>
                   ))}
                   <Link
                     href="/team"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-[#17231D] text-xs font-bold text-white hover:bg-[#176B45] xl:h-10 xl:w-10"
+                    className="-ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full"
                     aria-label={t.home.viewFullTeam}
                   >
-                    +
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#17231D] text-xs font-bold text-white transition-colors hover:bg-[#176B45] sm:h-10 sm:w-10">
+                      +
+                    </span>
                   </Link>
                 </div>
               </div>
@@ -258,7 +260,7 @@ export function HomeContent({
             id="quick-services"
             className="pt-1 pb-2 sm:py-5"
           >
-          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-1.5 px-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5 sm:px-8 lg:gap-4 lg:px-12 xl:px-16">
+          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 min-[360px]:grid-cols-2 gap-1.5 px-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5 sm:px-8 lg:gap-4 lg:px-12 xl:px-16">
             <a
               href={settings.official_bill_payment_url}
               target="_blank"
@@ -535,12 +537,12 @@ export function HomeContent({
         </div>
 
         {/* 3 Big Metrics Row (side-by-side on mobile & desktop) */}
-        <div className="mt-8 grid grid-cols-3 gap-2 border-y border-[#EEF2EE] py-5 text-center sm:mt-12 sm:gap-6 sm:py-8 sm:text-left">
+        <div className="mt-8 grid grid-cols-3 gap-1.5 border-y border-[#EEF2EE] py-5 text-center sm:mt-12 sm:gap-6 sm:py-8 sm:text-left">
           <div>
             <p className="text-xl font-bold tracking-tight text-[#17231D] sm:text-5xl">
               28K+
             </p>
-            <p className="mt-1 text-[11px] leading-snug text-[#64736A] sm:text-sm">
+            <p className="mt-1 text-[10.5px] leading-tight text-[#64736A] min-[360px]:text-[11px] sm:text-sm sm:leading-snug">
               {lang === "ml" ? "ഉപഭോക്താക്കൾ" : "Active Consumers"}
             </p>
           </div>
@@ -548,7 +550,7 @@ export function HomeContent({
             <p className="text-xl font-bold tracking-tight text-[#17231D] sm:text-5xl">
               1974
             </p>
-            <p className="mt-1 text-[11px] leading-snug text-[#64736A] sm:text-sm">
+            <p className="mt-1 text-[10.5px] leading-tight text-[#64736A] min-[360px]:text-[11px] sm:text-sm sm:leading-snug">
               {lang === "ml" ? "സ്ഥാപിത വർഷം" : "Established"}
             </p>
           </div>
@@ -556,7 +558,7 @@ export function HomeContent({
             <p className="text-xl font-bold tracking-tight text-[#17231D] sm:text-5xl">
               65%
             </p>
-            <p className="mt-1 text-[11px] leading-snug text-[#64736A] sm:text-sm">
+            <p className="mt-1 text-[10.5px] leading-tight text-[#64736A] min-[360px]:text-[11px] sm:text-sm sm:leading-snug">
               {lang === "ml"
                 ? "തകരാർ കുറവ് (ABC)"
                 : "Fault Reduction"}

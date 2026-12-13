@@ -97,10 +97,17 @@ export function PhotoGalleryManager({
 
   const savePhoto = async (status: ContentStatus) => {
     if (formRef.current && !formRef.current.reportValidity()) return;
+    const cat = categories.find((c) => c.id === categoryId) ?? categories[0];
+    if (!cat) {
+      setMsg({
+        text: "Gallery categories must be seeded in CMS before uploading photos.",
+        kind: "error",
+      });
+      return;
+    }
     setSaving(true);
     setMsg(null);
     try {
-      const cat = categories.find((c) => c.id === categoryId) ?? categories[0];
       const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -348,18 +355,29 @@ export function VideoGalleryManager({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const pickVideoThumb = (catId: string) => {
-    if (catId === "gc-infra") return "/images/gallery-substation.svg";
-    if (catId === "gc-events") return "/images/gallery-solar.svg";
+  const pickVideoThumb = (cat: GalleryCategory) => {
+    if (cat.id === "gc-infra" || cat.slug === "infrastructure") {
+      return "/images/gallery-substation.svg";
+    }
+    if (cat.id === "gc-events" || cat.slug === "events") {
+      return "/images/gallery-solar.svg";
+    }
     return "/images/gallery-safety.svg";
   };
 
   const saveVideo = async (status: ContentStatus) => {
     if (formRef.current && !formRef.current.reportValidity()) return;
+    const cat = categories.find((c) => c.id === categoryId) ?? categories[0];
+    if (!cat) {
+      setMsg({
+        text: "Gallery categories must be seeded in CMS before adding videos.",
+        kind: "error",
+      });
+      return;
+    }
     setSaving(true);
     setMsg(null);
     try {
-      const cat = categories.find((c) => c.id === categoryId) ?? categories[0];
       const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -375,7 +393,7 @@ export function VideoGalleryManager({
             description_ml: descMl,
             description_en: descEn,
             video_url: videoUrl,
-            thumbnail_url: pickVideoThumb(cat.id),
+            thumbnail_url: pickVideoThumb(cat),
             duration_label: duration,
             status,
           },

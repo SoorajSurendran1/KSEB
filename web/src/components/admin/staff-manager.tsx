@@ -79,11 +79,18 @@ export function StaffManager({
 
   const saveEmployee = async (status: ContentStatus) => {
     if (formRef.current && !formRef.current.reportValidity()) return;
+    const des = designations.find((d) => d.id === designationId) ?? designations[0];
+    const dep = departments.find((d) => d.id === departmentId) ?? departments[0];
+    if (!des || !dep) {
+      setMsg({
+        text: "Departments and designations must be seeded in CMS before adding staff.",
+        kind: "error",
+      });
+      return;
+    }
     setSaving(true);
     setMsg(null);
     try {
-      const des = designations.find((d) => d.id === designationId) ?? designations[0];
-      const dep = departments.find((d) => d.id === departmentId) ?? departments[0];
 
       const res = await fetch("/api/admin/content", {
         method: "POST",

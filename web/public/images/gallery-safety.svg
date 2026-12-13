@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Electrical Safety Awareness">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Electrical Safety Awareness">
   <rect width="1200" height="800" fill="#F7F9F7"/>
   <rect x="120" y="100" width="960" height="600" rx="24" fill="#FFFFFF" stroke="#D7E0D9" stroke-width="4"/>
   <circle cx="600" cy="340" r="140" fill="#E6F2EC"/>

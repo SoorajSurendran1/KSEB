@@ -14,7 +14,7 @@ import {
 import { useLanguage } from "@/components/providers/language-provider";
 import { pickLocalized } from "@/lib/i18n/dictionary";
 import { getOfferIcon } from "@/lib/offer-icons";
-import { formatDate, getTodayIST } from "@/lib/utils";
+import { formatDate, getTodayIST, isSafeAssetUrl } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Offer, OfferLifecycle } from "@/types/cms";
@@ -252,7 +252,7 @@ export function OffersBrowser({ offers }: { offers: Offer[] }) {
                   </CardContent>
                 </div>
 
-                {(offer.document_url ||
+                {(isSafeAssetUrl(offer.document_url) ||
                   (offer.external_url && /^https?:\/\//i.test(offer.external_url))) && (
                   <div className="flex flex-wrap items-center gap-2.5 px-6 pb-6 pt-1">
                     {offer.external_url && /^https?:\/\//i.test(offer.external_url) && (
@@ -266,9 +266,9 @@ export function OffersBrowser({ offers }: { offers: Offer[] }) {
                         <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
                       </a>
                     )}
-                    {offer.document_url && (
+                    {isSafeAssetUrl(offer.document_url) && (
                       <a
-                        href={offer.document_url}
+                        href={offer.document_url!}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D7E0D9] bg-[#F7F9F7] px-5 py-2 text-sm font-semibold text-[#164B70] transition-colors hover:border-[#164B70]/40 hover:bg-[#E7EFF5]"

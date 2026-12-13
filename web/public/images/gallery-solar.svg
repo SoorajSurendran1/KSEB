@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Rooftop Solar Initiative">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Rooftop Solar Initiative">
   <rect width="1200" height="800" fill="#E7EFF5"/>
   <circle cx="960" cy="170" r="78" fill="#E8B84A"/>
   <polygon points="220,500 600,260 980,500" fill="#164B70"/>

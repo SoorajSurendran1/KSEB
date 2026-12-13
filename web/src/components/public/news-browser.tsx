@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { pickLocalized } from "@/lib/i18n/dictionary";
-import { formatDate } from "@/lib/utils";
+import { formatDate, isSafeAssetUrl } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -342,6 +342,7 @@ export function NewsBrowser({
               : "bg-[#E6F2EC] text-[#176B45] ring-1 ring-[#BFE0CE]";
             const hasValidExternalUrl =
               item.external_url && /^https?:\/\//i.test(item.external_url);
+            const hasSafeAttachment = isSafeAssetUrl(item.attachment_url);
 
             return (
               <Card
@@ -425,7 +426,7 @@ export function NewsBrowser({
                   </CardContent>
                 </div>
 
-                {(hasValidExternalUrl || item.attachment_url) && (
+                {(hasValidExternalUrl || hasSafeAttachment) && (
                   <div className="flex flex-wrap items-center gap-2.5 px-6 pb-6 pt-2">
                     {hasValidExternalUrl && (
                       <a
@@ -438,9 +439,9 @@ export function NewsBrowser({
                         <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       </a>
                     )}
-                    {item.attachment_url && (
+                    {hasSafeAttachment && (
                       <a
-                        href={item.attachment_url}
+                        href={item.attachment_url!}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D7E0D9] bg-[#F7F9F7] px-4 py-2 text-xs font-semibold text-[#164B70] transition-colors hover:border-[#164B70]/40 hover:bg-[#E7EFF5] sm:text-sm xl:min-h-[40px]"

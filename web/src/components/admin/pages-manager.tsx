@@ -30,6 +30,10 @@ export function PagesManager({
   const [subEn, setSubEn] = useState(page?.subtitle_en ?? "");
   const [bodyMl, setBodyMl] = useState(page?.body_ml ?? "");
   const [bodyEn, setBodyEn] = useState(page?.body_en ?? "");
+  const [missionMl, setMissionMl] = useState(page?.mission_ml ?? "");
+  const [missionEn, setMissionEn] = useState(page?.mission_en ?? "");
+  const [visionMl, setVisionMl] = useState(page?.vision_ml ?? "");
+  const [visionEn, setVisionEn] = useState(page?.vision_en ?? "");
   const [msg, setMsg] = useState<FeedbackState>(null);
   const [saving, setSaving] = useState(false);
 
@@ -41,6 +45,10 @@ export function PagesManager({
     setSubEn(page.subtitle_en);
     setBodyMl(page.body_ml);
     setBodyEn(page.body_en);
+    setMissionMl(page.mission_ml ?? "");
+    setMissionEn(page.mission_en ?? "");
+    setVisionMl(page.vision_ml ?? "");
+    setVisionEn(page.vision_en ?? "");
   }, [page]);
 
   if (!page) {
@@ -63,6 +71,10 @@ export function PagesManager({
     setSubEn(next.subtitle_en);
     setBodyMl(next.body_ml);
     setBodyEn(next.body_en);
+    setMissionMl(next.mission_ml ?? "");
+    setMissionEn(next.mission_en ?? "");
+    setVisionMl(next.vision_ml ?? "");
+    setVisionEn(next.vision_en ?? "");
     setMsg(null);
   };
 
@@ -85,6 +97,10 @@ export function PagesManager({
             subtitle_en: subEn,
             body_ml: bodyMl,
             body_en: bodyEn,
+            mission_ml: missionMl,
+            mission_en: missionEn,
+            vision_ml: visionMl,
+            vision_en: visionEn,
             status,
           },
         }),
@@ -126,7 +142,7 @@ export function PagesManager({
                 aria-label="Select page"
                 value={page.slug}
                 onChange={(e) => handleSelectPage(e.target.value)}
-                className="min-h-[38px] rounded-lg border border-[#D7E0D9] bg-white px-3 text-sm font-medium"
+                className="min-h-[44px] rounded-lg border border-[#D7E0D9] bg-white px-3 text-sm font-medium xl:min-h-[38px]"
               >
                 {initialPages.map((p) => (
                   <option key={p.id} value={p.slug}>
@@ -170,6 +186,22 @@ export function PagesManager({
           onEnChange={setBodyEn}
           multiline
           required
+        />
+        <BilingualField
+          label="Mission Statement"
+          mlValue={missionMl}
+          enValue={missionEn}
+          onMlChange={setMissionMl}
+          onEnChange={setMissionEn}
+          multiline
+        />
+        <BilingualField
+          label="Vision Statement"
+          mlValue={visionMl}
+          enValue={visionEn}
+          onMlChange={setVisionMl}
+          onEnChange={setVisionEn}
+          multiline
         />
         <div className="flex flex-wrap gap-3">
           <Button type="button" variant="outline" disabled={saving} onClick={() => savePage("draft")}>

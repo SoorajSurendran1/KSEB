@@ -435,3 +435,85 @@ test("Production deployment assets, standalone config, health endpoint, and Dire
   );
 });
 
+test("Pass 11 fixes: empty CMS fallbacks, mobile Hero pt-20 clearance, 320px AdminShell header, and DOCKER_BUILD standalone gating", () => {
+  const client = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "cms", "client.ts"),
+    "utf8"
+  );
+  const staffMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "staff-manager.tsx"),
+    "utf8"
+  );
+  const mediaMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "media-manager.tsx"),
+    "utf8"
+  );
+  const home = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "public", "home-content.tsx"),
+    "utf8"
+  );
+  const adminShell = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "admin-shell.tsx"),
+    "utf8"
+  );
+  const nextCfg = fs.readFileSync(
+    path.join(process.cwd(), "next.config.ts"),
+    "utf8"
+  );
+
+  assert.equal(client.includes("return row ?? devOfficeSettings;"), true);
+  assert.equal(client.includes('method: "POST"'), true);
+  assert.equal(staffMgr.includes("if (!des || !dep)"), true);
+  assert.equal(mediaMgr.includes("if (!cat)"), true);
+  assert.equal(home.includes("pt-20 text-white sm:pt-24 lg:pt-28"), true);
+  assert.equal(home.includes("grid-cols-1 min-[360px]:grid-cols-2"), true);
+  assert.equal(adminShell.includes("min-[380px]:flex"), true);
+  assert.equal(nextCfg.includes('process.env.DOCKER_BUILD === "1"'), true);
+});
+
+test("Pass 12 fixes: safeAssetUrl XSS guard, pages updated_by actor, Mission/Vision editor, and 320px Team/Contact responsiveness", () => {
+  const utils = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "utils.ts"),
+    "utf8"
+  );
+  const schemas = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "validation", "schemas.ts"),
+    "utf8"
+  );
+  const contentRoute = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "api", "admin", "content", "route.ts"),
+    "utf8"
+  );
+  const pagesMgr = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "pages-manager.tsx"),
+    "utf8"
+  );
+  const team = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "public", "team-directory.tsx"),
+    "utf8"
+  );
+  const contact = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "public", "contact-content.tsx"),
+    "utf8"
+  );
+  const newsBrowser = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "public", "news-browser.tsx"),
+    "utf8"
+  );
+  const offersBrowser = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "public", "offers-browser.tsx"),
+    "utf8"
+  );
+
+  assert.equal(utils.includes("export function isSafeAssetUrl"), true);
+  assert.equal(schemas.includes("safeAssetUrl"), true);
+  assert.equal(contentRoute.includes('collection === "pages"\n      ? { updated_by: user.id }') || contentRoute.includes("updated_by: user.id"), true);
+  assert.equal(pagesMgr.includes("Mission Statement"), true);
+  assert.equal(pagesMgr.includes("Vision Statement"), true);
+  assert.equal(pagesMgr.includes("min-h-[44px]"), true);
+  assert.equal(team.includes("min-[400px]:flex-row"), true);
+  assert.equal(contact.includes("min-[380px]:flex-row"), true);
+  assert.equal(newsBrowser.includes("isSafeAssetUrl(item.attachment_url)"), true);
+  assert.equal(offersBrowser.includes("isSafeAssetUrl(offer.document_url)"), true);
+});
+

@@ -199,6 +199,10 @@ export function AdminShell({
         </nav>
 
         <div className="border-t border-[#D7E0D9] p-3">
+          <div className="mb-2 rounded-lg border border-[#EEF2EE] bg-[#F7F9F7] px-3 py-2 min-[380px]:hidden">
+            <p className="truncate text-xs font-bold text-[#17231D]">{user.name}</p>
+            <p className="text-[11px] font-semibold text-[#164B70]">{user.role}</p>
+          </div>
           <Link
             href="/"
             className="mb-2 flex min-h-[44px] items-center justify-center rounded-lg border border-[#D7E0D9] text-xs font-semibold text-[#164B70] hover:bg-[#E7EFF5]"
@@ -253,7 +257,7 @@ export function AdminShell({
               )}
             </Link>
 
-            <div className="flex items-center gap-2 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] px-2.5 py-1.5 sm:px-3">
+            <div className="hidden items-center gap-2 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] px-2.5 py-1.5 min-[380px]:flex sm:px-3">
               <CheckSquare className="hidden h-4 w-4 shrink-0 text-[#176B45] sm:block" aria-hidden="true" />
               <div className="text-right">
                 <p className="hidden text-xs font-bold text-[#17231D] leading-tight sm:block">

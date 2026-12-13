@@ -66,3 +66,12 @@ export function toTelHref(phone: string): string {
   const cleaned = phone.replace(/[^\d+]/g, "");
   return `tel:${cleaned || phone.trim()}`;
 }
+
+/**
+ * Allows only relative root paths (/...) or http/https URLs; blocks javascript:/data:/protocol-relative URLs.
+ */
+export function isSafeAssetUrl(value?: string | null): boolean {
+  if (!value) return false;
+  const trimmed = value.trim();
+  return /^\/(?!\/)/.test(trimmed) || /^https?:\/\//i.test(trimmed);
+}

@@ -146,7 +146,8 @@ export async function getOfficeSettings(): Promise<OfficeSettings> {
     "/items/office_settings",
     { revalidate: 120 }
   );
-  return Array.isArray(result) ? result[0] : result;
+  const row = Array.isArray(result) ? result[0] : result;
+  return row ?? devOfficeSettings;
 }
 
 export async function getPageBySlug(slug: string): Promise<PageContent | null> {
@@ -617,10 +618,13 @@ export async function updateOfficeSettings(
     "/items/office_settings"
   );
   const targetId = Array.isArray(existing) ? existing[0]?.id : existing?.id;
-  const endpoint = Array.isArray(existing) && targetId
-    ? `/items/office_settings/${targetId}`
-    : "/items/office_settings";
-  return directusRequest<OfficeSettings>(endpoint, {
+  if (!targetId) {
+    return directusRequest<OfficeSettings>("/items/office_settings", {
+      method: "POST",
+      body: JSON.stringify({ id: randomUUID(), ...patch, updated_at: now }),
+    });
+  }
+  return directusRequest<OfficeSettings>(`/items/office_settings/${targetId}`, {
     method: "PATCH",
     body: JSON.stringify({ ...patch, updated_at: now }),
   });
