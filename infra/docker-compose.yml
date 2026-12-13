@@ -88,7 +88,10 @@ services:
       DIRECTUS_STATIC_TOKEN: ${DIRECTUS_STATIC_TOKEN:-}
       ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-replace-with-at-least-32-random-characters-secret}
       CMS_DEMO_MODE: ${CMS_DEMO_MODE:-false}
+    volumes:
+      - web_uploads:/app/public/uploads
 
 volumes:
   postgres_data:
   minio_data:
+  web_uploads:

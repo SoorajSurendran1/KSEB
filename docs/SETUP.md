@@ -23,7 +23,11 @@
    ```bash
    docker exec -i kseb_postgres psql -U kseb_cms -d kseb_portal < cms/seeds/001_seed_data.sql
    ```
-4. Create a Directus static API token for an Administrator user in Directus Admin (`http://localhost:8055`) and set it as `DIRECTUS_STATIC_TOKEN`.
+4. Bootstrap Directus collections, roles, and generate a static API token in one command:
+   ```bash
+   DIRECTUS_ADMIN_EMAIL=admin@kseb.local DIRECTUS_ADMIN_PASSWORD=your-password node infra/scripts/bootstrap-directus.mjs
+   ```
+   Copy the printed `DIRECTUS_STATIC_TOKEN` into `infra/.env` (or `web/.env.local`).
 
 ## 3. Frontend & Admin Web App (`web/`)
 ### Option A — Full-Stack Docker Compose

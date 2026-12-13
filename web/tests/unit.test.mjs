@@ -427,5 +427,11 @@ test("Production deployment assets, standalone config, health endpoint, and Dire
   assert.equal(migration002.includes("document_url"), true);
   assert.equal(migration002.includes("hierarchy_level"), true);
   assert.equal(migration002.includes("requested_by_name"), true);
+  assert.equal(
+    fs.existsSync(
+      path.join(process.cwd(), "..", "infra", "scripts", "bootstrap-directus.mjs")
+    ),
+    true
+  );
 });
 
