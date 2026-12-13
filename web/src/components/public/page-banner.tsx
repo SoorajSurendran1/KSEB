@@ -18,7 +18,7 @@ export function PageBanner({
   const resolveText = (val?: { ml: string; en: string } | string) => {
     if (!val) return "";
     if (typeof val === "string") return val;
-    return val[lang as Language] || val.ml;
+    return val[lang as Language] || val.en || val.ml;
   };
 
   const titleText = resolveText(title);

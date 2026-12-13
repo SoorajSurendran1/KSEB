@@ -1,6 +1,6 @@
 import type { Language } from "@/types/cms";
 
-export const DEFAULT_LANGUAGE: Language = "ml";
+export const DEFAULT_LANGUAGE: Language = "en";
 export const LANGUAGE_COOKIE_NAME = "kseb_lang";
 
 export const dictionary = {
@@ -315,7 +315,7 @@ export const dictionary = {
 } as const;
 
 export function getDictionary(lang: Language) {
-  return dictionary[lang] ?? dictionary.ml;
+  return dictionary[lang] ?? dictionary.en;
 }
 
 export function pickLocalized<T extends Record<string, unknown>>(

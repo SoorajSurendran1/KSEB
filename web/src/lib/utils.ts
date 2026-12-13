@@ -7,7 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export function formatDate(
   isoDate: string | null | undefined,
-  lang: "ml" | "en" = "ml"
+  lang: "ml" | "en" = "en"
 ): string {
   if (!isoDate) return "";
   const date = new Date(isoDate);

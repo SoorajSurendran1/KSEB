@@ -11,12 +11,12 @@ export default function GlobalAppError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const [lang, setLang] = useState<"ml" | "en">("ml");
+  const [lang, setLang] = useState<"ml" | "en">("en");
 
   useEffect(() => {
     console.error("Portal error boundary caught:", error);
-    if (document.documentElement.lang === "en") {
-      setLang("en");
+    if (document.documentElement.lang === "ml") {
+      setLang("ml");
     }
   }, [error]);
 

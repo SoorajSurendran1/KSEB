@@ -628,3 +628,17 @@ test("Vercel zero-config production fallback: showcase data runs without DIRECTU
   assert.equal(upload.includes("os.tmpdir()"), true);
 });
 
+test("Default initial visitor language is English (en) with Malayalam toggle preserved", () => {
+  const dict = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "i18n", "dictionary.ts"),
+    "utf8"
+  );
+  const errPage = fs.readFileSync(
+    path.join(process.cwd(), "src", "app", "error.tsx"),
+    "utf8"
+  );
+  assert.equal(dict.includes('DEFAULT_LANGUAGE: Language = "en"'), true);
+  assert.equal(dict.includes('switchLanguageLabel: "മലയാളം"'), true);
+  assert.equal(errPage.includes('useState<"ml" | "en">("en")'), true);
+});
+
