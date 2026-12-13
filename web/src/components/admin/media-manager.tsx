@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2, Upload } from "lucide-react";
+import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -62,16 +63,21 @@ export function PhotoGalleryManager({
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setMsg(null);
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    const json = (await res.json()) as { url?: string; error?: string };
-    if (!res.ok) {
-      setMsg(json.error || "Upload failed");
-      return;
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok) {
+        setMsg(json.error || "Upload failed");
+        return;
+      }
+      setFileUrl(json.url || fileUrl);
+      setMsg("Image validated and uploaded.");
+    } catch {
+      setMsg("Network error. Failed to upload image.");
     }
-    setFileUrl(json.url || fileUrl);
-    setMsg("Image validated and uploaded.");
   };
 
   const savePhoto = async (status: ContentStatus) => {
@@ -107,16 +113,16 @@ export function PhotoGalleryManager({
         return;
       }
       if (status === "pending_approval" && json.data) {
-        await fetch("/api/admin/approvals", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "submit",
-            entity_type: "media_asset",
-            entity_id: json.data.id,
-            entity_title: titleEn || titleMl,
-          }),
+        const apr = await submitApprovalRequest({
+          entity_type: "media_asset",
+          entity_id: json.data.id,
+          entity_title: titleEn || titleMl,
         });
+        if (!apr.ok) {
+          setMsg(apr.error);
+          router.refresh();
+          return;
+        }
       }
       resetForm();
       setMsg("Photo asset saved.");
@@ -361,16 +367,16 @@ export function VideoGalleryManager({
         return;
       }
       if (status === "pending_approval" && json.data) {
-        await fetch("/api/admin/approvals", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "submit",
-            entity_type: "video",
-            entity_id: json.data.id,
-            entity_title: titleEn || titleMl,
-          }),
+        const apr = await submitApprovalRequest({
+          entity_type: "video",
+          entity_id: json.data.id,
+          entity_title: titleEn || titleMl,
         });
+        if (!apr.ok) {
+          setMsg(apr.error);
+          router.refresh();
+          return;
+        }
       }
       resetForm();
       setMsg("Video item saved.");

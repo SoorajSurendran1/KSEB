@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ExternalLink, Save, Send } from "lucide-react";
+import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,16 +82,16 @@ export function PagesManager({
         return;
       }
       if (status === "pending_approval" && json.data) {
-        await fetch("/api/admin/approvals", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "submit",
-            entity_type: "page",
-            entity_id: json.data.id,
-            entity_title: titleEn || `/${page.slug}`,
-          }),
+        const apr = await submitApprovalRequest({
+          entity_type: "page",
+          entity_id: json.data.id,
+          entity_title: titleEn || `/${page.slug}`,
         });
+        if (!apr.ok) {
+          setMsg(apr.error);
+          router.refresh();
+          return;
+        }
       }
       setMsg("Page content updated.");
       router.refresh();

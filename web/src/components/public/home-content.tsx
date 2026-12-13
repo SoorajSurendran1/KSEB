@@ -206,7 +206,7 @@ export function HomeContent({
                   ))}
                   <Link
                     href="/team"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#17231D] text-xs font-bold text-white hover:bg-[#176B45]"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-[#17231D] text-xs font-bold text-white hover:bg-[#176B45] lg:h-10 lg:w-10"
                     aria-label={t.home.viewFullTeam}
                   >
                     +
@@ -577,7 +577,7 @@ export function HomeContent({
           </div>
           <Link
             href="/offers"
-            className="inline-flex min-h-[40px] items-center gap-2 self-start rounded-full bg-[var(--kseb-sage)] px-5 py-2 text-sm font-semibold text-[var(--kseb-text)] transition-colors hover:bg-white"
+            className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-full bg-[var(--kseb-sage)] px-5 py-2 text-sm font-semibold text-[var(--kseb-text)] transition-colors hover:bg-white lg:min-h-[40px]"
           >
             <span>{t.home.viewAllOffers}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -853,7 +853,7 @@ export function HomeContent({
           </div>
           <Link
             href="/team"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#DCE6D3] px-5 py-2 text-sm font-semibold text-[#17231D] hover:bg-[#C8D7BC]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DCE6D3] px-5 py-2 text-sm font-semibold text-[#17231D] hover:bg-[#C8D7BC] lg:min-h-[40px]"
           >
             <span>{t.home.viewFullTeam}</span>
           </Link>
@@ -1035,7 +1035,7 @@ export function HomeContent({
                         {idx > 0 && <span aria-hidden="true">/</span>}
                         <a
                           href={toTelHref(num)}
-                          className="inline-flex min-h-[40px] items-center font-semibold text-[#17231D] hover:underline lg:min-h-0"
+                          className="inline-flex min-h-[44px] items-center font-semibold text-[#17231D] hover:underline lg:min-h-0"
                         >
                           {num}
                         </a>
@@ -1045,7 +1045,7 @@ export function HomeContent({
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Mail className="h-4 w-4 shrink-0 text-[#176B45]" aria-hidden="true" />
-                  <a href={`mailto:${settings.email}`} className="inline-flex min-h-[40px] items-center break-all hover:underline lg:min-h-0">
+                  <a href={`mailto:${settings.email}`} className="inline-flex min-h-[44px] items-center break-all hover:underline lg:min-h-0">
                     {settings.email}
                   </a>
                 </div>

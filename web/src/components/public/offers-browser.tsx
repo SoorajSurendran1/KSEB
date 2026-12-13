@@ -88,7 +88,7 @@ export function OffersBrowser({ offers }: { offers: Offer[] }) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setFilter(tab.key)}
-                className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer ${
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer lg:min-h-[40px] ${
                   selected
                     ? "bg-[#176B45] text-white shadow-xs"
                     : "bg-[#F7F9F7] text-[#526259] hover:bg-[#DCE6D3] hover:text-[#17231D]"
@@ -111,7 +111,7 @@ export function OffersBrowser({ offers }: { offers: Offer[] }) {
 
         <Link
           href="/contact"
-          className="inline-flex items-center gap-1.5 self-start px-2 text-xs font-semibold text-[#176B45] hover:underline sm:self-center sm:text-sm"
+          className="inline-flex min-h-[44px] items-center gap-1.5 self-start px-2 text-xs font-semibold text-[#176B45] hover:underline sm:self-center sm:text-sm lg:min-h-0"
         >
           <span>{t.home.viewContact}</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

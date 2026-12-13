@@ -153,7 +153,7 @@ export function GalleryBrowser({
             type="button"
             size="sm"
             variant={categoryId === "all" ? "default" : "outline"}
-            className="min-h-[42px] rounded-full sm:min-h-[38px]"
+            className="rounded-full"
             onClick={() => setCategoryId("all")}
           >
             {t.gallery.allCategories}
@@ -164,7 +164,7 @@ export function GalleryBrowser({
               type="button"
               size="sm"
               variant={categoryId === cat.id ? "default" : "outline"}
-              className="min-h-[42px] rounded-full sm:min-h-[38px]"
+              className="rounded-full"
               onClick={() => setCategoryId(cat.id)}
             >
               {pickLocalized(

@@ -189,7 +189,7 @@ export default function AdminLoginPage() {
         <div className="text-center">
           <Link
             href="/"
-            className="text-sm font-semibold text-[#164B70] hover:underline"
+            className="inline-flex min-h-[44px] items-center px-3 text-sm font-semibold text-[#164B70] hover:underline"
           >
             ← Back to Public Portal
           </Link>

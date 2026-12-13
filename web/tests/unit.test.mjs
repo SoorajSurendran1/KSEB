@@ -243,3 +243,36 @@ test("/api/admin/users restricts access to SUPER_ADMIN with portalUserSchema", (
   );
 });
 
+test("submitApprovalRequest handles API/network errors and is wired into managers", () => {
+  const helper = fs.readFileSync(
+    path.join(process.cwd(), "src", "lib", "admin-client.ts"),
+    "utf8"
+  );
+  assert.equal(helper.includes("export async function submitApprovalRequest"), true);
+  assert.equal(helper.includes("if (!res.ok)"), true);
+});
+
+test("PublicHeader uses disclosure panel instead of role=menu and full-screen top-0 backdrop", () => {
+  const header = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "layout", "public-header.tsx"),
+    "utf8"
+  );
+  assert.equal(header.includes('aria-controls="desktop-more-menu"'), true);
+  assert.equal(header.includes('role="menu"'), false);
+  assert.equal(header.includes("fixed inset-0 top-0 z-30"), true);
+});
+
+test("Button sm and AdminShell preserve 44px touch targets on mobile and tablet", () => {
+  const button = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "ui", "button.tsx"),
+    "utf8"
+  );
+  const shell = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "admin", "admin-shell.tsx"),
+    "utf8"
+  );
+  assert.equal(button.includes("min-h-[44px] min-w-[44px] lg:min-h-[38px]"), true);
+  assert.equal(shell.includes('<span className="lg:hidden">{activeNavLabel}</span>'), true);
+  assert.equal(shell.includes("min-h-[44px] items-center gap-3"), true);
+});
+

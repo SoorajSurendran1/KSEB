@@ -133,7 +133,7 @@ export function NewsBrowser({
               href="https://pse.kseb.in/Outages/webreport"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/25 backdrop-blur-xs transition-colors hover:bg-white/25 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/25 backdrop-blur-xs transition-colors hover:bg-white/25 sm:text-sm lg:min-h-[40px]"
             >
               <ZapOff className="h-4 w-4 text-[#E8B84A]" aria-hidden="true" />
               <span>
@@ -146,7 +146,7 @@ export function NewsBrowser({
               href="https://wss.kseb.in/selfservices/registermobile"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/25 backdrop-blur-xs transition-colors hover:bg-white/25 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/25 backdrop-blur-xs transition-colors hover:bg-white/25 sm:text-sm lg:min-h-[40px]"
             >
               <BellRing className="h-4 w-4 text-[#97DCB8]" aria-hidden="true" />
               <span>
@@ -159,7 +159,7 @@ export function NewsBrowser({
               href="https://kseb.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#DCE6D3] px-4 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:bg-white sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DCE6D3] px-4 py-2 text-xs font-semibold text-[#17231D] transition-colors hover:bg-white sm:text-sm lg:min-h-[40px]"
             >
               <FileText className="h-4 w-4 text-[#176B45]" aria-hidden="true" />
               <span>kseb.in</span>
@@ -168,7 +168,7 @@ export function NewsBrowser({
 
             <a
               href="tel:1912"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#E8B84A] px-4 py-2 text-xs font-bold text-[#17231D] transition-colors hover:bg-[#F1CA6C] sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E8B84A] px-4 py-2 text-xs font-bold text-[#17231D] transition-colors hover:bg-[#F1CA6C] sm:text-sm lg:min-h-[40px]"
             >
               <PhoneCall className="h-4 w-4" aria-hidden="true" />
               <span>1912</span>
@@ -207,7 +207,7 @@ export function NewsBrowser({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setSourceFilter(tab.key)}
-                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer lg:min-h-[40px] ${
                     selected
                       ? "bg-[#17231D] text-white shadow-xs"
                       : "bg-[#F7F9F7] text-[#526259] hover:bg-[#DCE6D3] hover:text-[#17231D]"
@@ -250,7 +250,7 @@ export function NewsBrowser({
           <button
             type="button"
             onClick={() => setCategory("all")}
-            className={`inline-flex shrink-0 min-h-[42px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
+            className={`inline-flex shrink-0 min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer sm:text-sm lg:min-h-[38px] ${
               category === "all"
                 ? "bg-[#176B45] text-white shadow-xs"
                 : "bg-[#F7F9F7] text-[#526259] hover:bg-[#DCE6D3] hover:text-[#17231D]"
@@ -275,7 +275,7 @@ export function NewsBrowser({
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`inline-flex shrink-0 min-h-[42px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
+                className={`inline-flex shrink-0 min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer sm:text-sm lg:min-h-[38px] ${
                   selected
                     ? "bg-[#176B45] text-white shadow-xs"
                     : "bg-[#F7F9F7] text-[#526259] hover:bg-[#DCE6D3] hover:text-[#17231D]"
@@ -433,7 +433,7 @@ export function NewsBrowser({
                         href={item.external_url!}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#176B45] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#125637] sm:text-sm"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#176B45] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#125637] sm:text-sm lg:min-h-[40px]"
                       >
                         <span>{t.news.openPortal}</span>
                         <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -444,7 +444,7 @@ export function NewsBrowser({
                         href={item.attachment_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#D7E0D9] bg-[#F7F9F7] px-4 py-2 text-xs font-semibold text-[#164B70] transition-colors hover:border-[#164B70]/40 hover:bg-[#E7EFF5] sm:text-sm"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D7E0D9] bg-[#F7F9F7] px-4 py-2 text-xs font-semibold text-[#164B70] transition-colors hover:border-[#164B70]/40 hover:bg-[#E7EFF5] sm:text-sm lg:min-h-[40px]"
                       >
                         <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>{item.attachment_name || t.news.downloadPdf}</span>

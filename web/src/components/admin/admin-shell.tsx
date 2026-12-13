@@ -185,7 +185,7 @@ export function AdminShell({
                 aria-current={active ? "page" : undefined}
                 onClick={() => setSidebarOpen(false)}
                 className={cn(
-                  "flex min-h-[42px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   active
                     ? "bg-[#176B45] text-white"
                     : "text-[#17231D] hover:bg-[#EEF2EE]"
@@ -231,8 +231,8 @@ export function AdminShell({
               <Menu className="h-5 w-5" />
             </button>
             <h1 className="truncate text-sm font-bold text-[#17231D] sm:text-lg">
-              <span className="sm:hidden">{activeNavLabel}</span>
-              <span className="hidden sm:inline">
+              <span className="lg:hidden">{activeNavLabel}</span>
+              <span className="hidden lg:inline">
                 Office Content Management • {activeNavLabel}
               </span>
             </h1>
@@ -242,7 +242,7 @@ export function AdminShell({
             <Link
               href="/admin/dashboard#approvals"
               aria-label={`Approvals (${pendingApprovalsCount} pending)`}
-              className="relative inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#17231D] hover:bg-[#EEF2EE] sm:px-3 whitespace-nowrap"
+              className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#17231D] hover:bg-[#EEF2EE] sm:px-3 whitespace-nowrap"
             >
               <Bell className="h-4 w-4 text-[#164B70]" aria-hidden="true" />
               <span className="hidden sm:inline">Approvals</span>
@@ -255,11 +255,11 @@ export function AdminShell({
 
             <div className="flex items-center gap-2 rounded-lg border border-[#D7E0D9] bg-[#F7F9F7] px-2.5 py-1.5 sm:px-3">
               <CheckSquare className="hidden h-4 w-4 shrink-0 text-[#176B45] sm:block" aria-hidden="true" />
-              <div className="max-w-[92px] text-right sm:max-w-none">
-                <p className="truncate text-xs font-bold text-[#17231D] leading-tight">
+              <div className="text-right">
+                <p className="hidden text-xs font-bold text-[#17231D] leading-tight sm:block">
                   {user.name}
                 </p>
-                <p className="truncate text-[10px] font-semibold text-[#164B70] sm:text-[11px]">
+                <p className="text-[10px] font-semibold text-[#164B70] sm:text-[11px]">
                   {user.role}
                 </p>
               </div>

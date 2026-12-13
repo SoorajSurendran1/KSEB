@@ -101,7 +101,8 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
         {t.site.skipToContent}
       </a>
 
-      <div className="mx-auto flex w-full max-w-[1440px] flex-nowrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 lg:px-8 xl:px-8 2xl:px-14">
+      {/* Header bar sits above mobile backdrop */}
+      <div className="relative z-40 mx-auto flex w-full max-w-[1440px] flex-nowrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 lg:px-8 xl:px-8 2xl:px-14">
         {/* Left: Official KSEB Logo + Office Name (never shrinks to 0px) */}
         <Link
           href="/"
@@ -172,7 +173,7 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
               type="button"
               onClick={() => setMoreOpen((prev) => !prev)}
               aria-expanded={moreOpen}
-              aria-haspopup="menu"
+              aria-controls="desktop-more-menu"
               className={cn(
                 "inline-flex min-h-[40px] items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer 2xl:px-3.5 2xl:text-sm",
                 useTransparentHeroHeader
@@ -196,7 +197,7 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
 
             {moreOpen && (
               <div
-                role="menu"
+                id="desktop-more-menu"
                 className="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-[var(--kseb-border)] bg-[var(--kseb-surface)] p-1.5 text-[var(--kseb-text)] shadow-xl"
               >
                 {secondaryNavItems.map((item) => {
@@ -205,7 +206,6 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      role="menuitem"
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMoreOpen(false)}
                       className={cn(
@@ -277,7 +277,7 @@ export function PublicHeader({ settings }: { settings: OfficeSettings }) {
       {mobileOpen && (
         <>
           <div
-            className="fixed inset-0 top-16 z-30 bg-black/40 backdrop-blur-[1px] xl:hidden"
+            className="fixed inset-0 top-0 z-30 bg-black/40 backdrop-blur-[1px] xl:hidden"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />

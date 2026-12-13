@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2 } from "lucide-react";
+import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -83,16 +84,16 @@ export function HistoryManager({
         return;
       }
       if (status === "pending_approval" && json.data) {
-        await fetch("/api/admin/approvals", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "submit",
-            entity_type: "history_milestone",
-            entity_id: json.data.id,
-            entity_title: `${year}: ${titleEn || titleMl}`,
-          }),
+        const apr = await submitApprovalRequest({
+          entity_type: "history_milestone",
+          entity_id: json.data.id,
+          entity_title: `${year}: ${titleEn || titleMl}`,
         });
+        if (!apr.ok) {
+          setMsg(apr.error);
+          router.refresh();
+          return;
+        }
       }
       reset();
       setMsg("Milestone saved.");

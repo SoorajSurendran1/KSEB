@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Send, Trash2, Upload } from "lucide-react";
+import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -81,21 +82,26 @@ export function AnnouncementsManager({
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setStatusMessage(null);
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    const json = (await res.json()) as {
-      url?: string;
-      fileName?: string;
-      error?: string;
-    };
-    if (!res.ok) {
-      setStatusMessage(json.error || "Upload failed");
-      return;
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = (await res.json().catch(() => ({}))) as {
+        url?: string;
+        fileName?: string;
+        error?: string;
+      };
+      if (!res.ok) {
+        setStatusMessage(json.error || "Upload failed");
+        return;
+      }
+      setAttachmentUrl(json.url || "");
+      setAttachmentName(json.fileName || file.name);
+      setStatusMessage("PDF/File validated and attached.");
+    } catch {
+      setStatusMessage("Network error. Failed to upload file.");
     }
-    setAttachmentUrl(json.url || "");
-    setAttachmentName(json.fileName || file.name);
-    setStatusMessage("PDF/File validated and attached.");
   };
 
   const saveAnnouncement = async (targetStatus: ContentStatus) => {
@@ -133,16 +139,16 @@ export function AnnouncementsManager({
       }
 
       if (targetStatus === "pending_approval" && json.data) {
-        await fetch("/api/admin/approvals", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "submit",
-            entity_type: "announcement",
-            entity_id: json.data.id,
-            entity_title: titleEn || titleMl,
-          }),
+        const apr = await submitApprovalRequest({
+          entity_type: "announcement",
+          entity_id: json.data.id,
+          entity_title: titleEn || titleMl,
         });
+        if (!apr.ok) {
+          setStatusMessage(apr.error);
+          router.refresh();
+          return;
+        }
       }
 
       resetForm();

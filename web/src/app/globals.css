@@ -44,7 +44,7 @@
   --kseb-error-border: #FECDCA;
 
   /* Editorial Gradients */
-  --kseb-gradient-hero: radial-gradient(circle at 82% 72%, #8EA382 0%, #64795A 42%, #4C5E44 78%, #3F4E38 100%);
+  --kseb-gradient-hero: radial-gradient(circle at 82% 72%, #245747 0%, #174B38 45%, #102F29 80%, #091E1A 100%);
   --kseb-gradient-primary: linear-gradient(120deg, #102F29 0%, #174B38 45%, #315C42 100%);
   --kseb-gradient-secondary: linear-gradient(120deg, #173B35 0%, #245747 55%, #647D59 100%);
   --kseb-gradient-subtle: linear-gradient(180deg, #F7F9F7 0%, #EEF3EC 100%);

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Plus, Send, Trash2 } from "lucide-react";
+import { submitApprovalRequest } from "@/lib/admin-client";
 import { BilingualField } from "@/components/admin/bilingual-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -114,16 +115,16 @@ export function StaffManager({
       }
 
       if (status === "pending_approval" && json.data) {
-        await fetch("/api/admin/approvals", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "submit",
-            entity_type: "employee",
-            entity_id: json.data.id,
-            entity_title: nameEn || nameMl,
-          }),
+        const apr = await submitApprovalRequest({
+          entity_type: "employee",
+          entity_id: json.data.id,
+          entity_title: nameEn || nameMl,
         });
+        if (!apr.ok) {
+          setMsg(apr.error);
+          router.refresh();
+          return;
+        }
       }
 
       resetForm();
