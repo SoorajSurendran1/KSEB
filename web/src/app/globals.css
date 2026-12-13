@@ -104,7 +104,7 @@ body {
 
 /* Service Navigation Strip & Luminous Forest Pills */
 .kseb-services-strip {
-  background: linear-gradient(180deg, #063023 0%, #093E2D 100%);
+  background: transparent;
 }
 
 .kseb-service-pill {
